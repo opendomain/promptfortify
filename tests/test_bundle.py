@@ -5,7 +5,9 @@ import sys
 import tempfile
 import unittest
 import zipfile
-from scan_prompt import scan
+SCRIPTS = Path(__file__).resolve().parents[1] / "plugin/skills/promptfortify/scripts"
+sys.path.insert(0, str(SCRIPTS))
+from scan_prompt import scan, summarize, render, RULES, MAX_OUTPUT
 from scan_bundle import scan_bundle
 
 class ExpandedTests(unittest.TestCase):
@@ -59,13 +61,23 @@ class ExpandedTests(unittest.TestCase):
             except OSError: self.skipTest("symlink unsupported")
             self.assertTrue(scan_bundle([p])["incomplete"])
 
+class SummaryTests(unittest.TestCase):
+    def test_worst_case_still_fits(self):
+        found = [{"category": prefix + name, "severity": severity, "line": 99999, "column": 99999} for prefix in ("", "decoded-") for name, severity, _ in RULES]
+        files = [(f"{'folder/' * 30}{n}.md", found) for n in range(256)]
+        skipped = [{"path": path, "reason": "file count limit"} for path, _ in files]
+        short = summarize({"files": [], "skipped": skipped, "excluded": skipped}, files, ("skipped", "excluded"))
+        self.assertLessEqual(len(render(short)), MAX_OUTPUT)
+        self.assertEqual({k["category"] for k in short["findings_by_kind"]}, {f["category"] for f in found})
+        self.assertTrue(all(k["count"] == 256 and k["files"] == 256 for k in short["findings_by_kind"])); self.assertEqual(short["skipped"]["count"], 256)
+
 class ExcludedTests(unittest.TestCase):
     PNG = b"\x89PNG\r\n\x1a\n\xff\xff"
     def project(self, d):
         root = Path(d); (root/".git").mkdir(); (root/".git"/"config").write_text("x"); (root/"a.md").write_text("hello"); (root/"logo.png").write_bytes(self.PNG)
         return root
     def cli(self, *args):
-        return subprocess.run([sys.executable, str(Path(__file__).with_name("scan_bundle.py")), *map(str, args)], capture_output=True).returncode
+        return subprocess.run([sys.executable, str(SCRIPTS / "scan_bundle.py"), *map(str, args)], capture_output=True).returncode
     def test_media_and_git_are_reported_but_not_incomplete(self):
         with tempfile.TemporaryDirectory() as d:
             root = self.project(d); result = scan_bundle([root])

@@ -1,4 +1,4 @@
-"""Browser check of the homepage, licenses and 404 pages. SITE_LIVE=1 tests the deployed site instead of the local files."""
+"""Browser check of the homepage, licenses, privacy and 404 pages. SITE_LIVE=1 tests the deployed site instead of the local files."""
 import mimetypes, sys
 from os import environ
 from pathlib import Path
@@ -27,10 +27,12 @@ with sync_playwright() as p:
         for name in ('Compressor', 'AI skill', 'How it works'): expect(page.locator('nav').get_by_role('link', name=name)).to_be_visible()
         assert page.locator('[data-copy]').count() == 4
         for button in page.locator('[data-copy]').all(): assert 'promptfortify-skill.zip' in page.locator('#' + button.get_attribute('data-copy')).inner_text()
+        starts = [t.inner_text() for t in page.locator('.start code').all()]; assert starts == ['FORTIFY this prompt', '@promptfortify', '/promptfortify', '$promptfortify'], starts
         button = page.locator('[data-copy]').first; button.click(); expect(button).not_to_have_text('Copy')
         page.locator('footer').get_by_role('link', name='Licenses').click(); page.wait_for_url(SITE + '/licenses/')
         assert page.locator('tbody tr').count() == 9 and page.locator('.license pre').count() == 10; assert fits(), 'licenses page is wider than the screen'
         for link in page.locator('td a[href^="#"]').all(): assert page.locator(f'[id="{link.get_attribute("href")[1:]}"]').count() == 1
+        page.locator('footer').get_by_role('link', name='Privacy').click(); page.wait_for_url(SITE + '/privacy/'); expect(page.locator('h1')).to_have_text('Privacy'); assert fits(), 'privacy page is wider than the screen'
         assert page.goto(SITE + '/no-such-page').status == 404; expect(page.locator('h1')).to_have_text('Page not found'); assert fits()
         page.get_by_role('link', name='Open the compressor').click(); page.wait_for_url(SITE + '/p/'); expect(page.locator('#prompt')).to_be_visible(); assert fits(), 'compressor is wider than the screen'
         assert not errors, errors; context.close(); print('PASS', width)

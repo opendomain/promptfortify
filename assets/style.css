@@ -118,7 +118,7 @@ h3 { font-size:17px; line-height:1.35; margin-bottom:10px }
 .install-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px }
 .install-grid article { min-width: 0; border: 1px solid var(--border); background: #111c29; border-radius: 11px; padding: 20px }
 .install-grid .wide { grid-column: 1/-1; display: grid; grid-template-columns: 1fr 1fr; gap: 14px }
-.install-grid .wide h3 { grid-column: 1/-1; margin: 0 }
+.install-grid .wide h3, .install-grid .wide .start { grid-column: 1/-1; margin: 0 }
 .install-grid ol { margin: 0 0 12px; padding-left: 20px; font-size: 14px }
 .install-grid li { margin: 6px 0 }
 .install-grid p { margin: 0; font-size: 13px; color: var(--muted) }
@@ -145,3 +145,10 @@ td a, .footer span a { text-decoration: underline; text-underline-offset: 3px }
   .nav nav a { padding: 6px 0 }
   .install-grid, .install-grid .wide { grid-template-columns: 1fr }
 }
+
+/* Plain text pages */
+.prose > * { max-width: 760px }
+.prose h2 { font-size: 24px; letter-spacing: -.6px; margin: 34px 0 12px }
+.prose li { margin: 8px 0 }
+.install-grid .start { margin: 12px 0 0; color: var(--text) }
+.start code { color: var(--accent); font: 13px ui-monospace, SFMono-Regular, Consolas, monospace }

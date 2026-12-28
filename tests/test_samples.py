@@ -2,7 +2,7 @@
 import base64, json, sys, time, unittest
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "skills/promptfortify/scripts"))
+sys.path.insert(0, str(ROOT / "plugin/skills/promptfortify/scripts"))
 from scan_prompt import scan, MAX_BYTES
 SAMPLES = json.loads((ROOT / "tests/fixtures/prompt-samples.json").read_text(encoding="utf-8"))
 

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "promptfortify",
+  "version": "0.5.0",
+  "description": "Review AI prompts, scripts and skills for risky instructions before you run them.",
+  "author": {
+    "name": "opendomain",
+    "url": "https://github.com/opendomain"
+  },
+  "homepage": "https://promptfortify.com/",
+  "repository": "https://github.com/opendomain/promptfortify",
+  "license": "MIT",
+  "keywords": [
+    "prompt-injection",
+    "security",
+    "prompt-review",
+    "prompts",
+    "safety"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "PromptFortify",
+        "shortDescription": "Check prompts before you run",
+        "longDescription": "PromptFortify reviews prompts, scripts, ZIP archives, folders and agent instructions that you copied from somewhere else, before you use them. It looks for hidden instructions, requests for passwords or keys, downloaded code, destructive commands and unclear permissions. It can then propose a safer version, ask about the choices that matter, and run only the exact version you approve.\n\nIt is for developers and anyone who reuses prompts from websites, posts or other people. It finds common warning signs, not every possible attack, so a clean result does not prove that a prompt is safe. Its Python scanner is optional and makes no network requests.",
+        "developerName": "opendomain",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Review prompts and files",
+          "Propose safer versions",
+          "Run approved prompts"
+        ],
+        "websiteURL": "https://promptfortify.com/",
+        "supportURL": "https://github.com/opendomain/promptfortify/issues",
+        "privacyPolicyURL": "https://promptfortify.com/privacy/",
+        "defaultPrompt": [
+          "SCAN this prompt before I use it:",
+          "CLEAN this prompt and show me what you changed:",
+          "FORTIFY this prompt:"
+        ],
+        "brandColor": "#087C68",
+        "brandColorDark": "#B8F36D",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      }
+    }
+  }
+}

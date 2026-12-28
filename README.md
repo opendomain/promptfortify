@@ -3,7 +3,7 @@
 **Review AI prompts before you run them.** Website: [promptfortify.com](https://promptfortify.com/)
 
 - **[Prompt compressor](https://promptfortify.com/p/):** checks a prompt in your browser, compresses it into a short link, optionally with a password, and opens it in ChatGPT, Claude, Gemini or Copilot.
-- **[AI skill](skills/promptfortify):** a deeper review inside the AI tool you already use, with five modes: SCAN, CLEAN, OPTIONS, RUN and FORTIFY.
+- **[AI skill](plugin/skills/promptfortify):** a deeper review inside the AI tool you already use, with five modes: SCAN, CLEAN, OPTIONS, RUN and FORTIFY.
 
 Both look for common warning patterns. A clean result does not prove a prompt is safe.
 
@@ -15,10 +15,10 @@ Download [promptfortify-skill.zip](https://promptfortify.com/downloads/promptfor
 |---|---|---|
 | Claude app | **Plugins → Add → Upload plugin**, or **Customize → Skills → + → Create skill → Upload a skill** | `FORTIFY this prompt` |
 | ChatGPT | **Skills → Add → Upload from your computer** (not on every plan) | `@promptfortify` |
-| Claude Code | Unzip into `~/.claude/skills/`, or `.claude/skills/` in one project | `/promptfortify` |
+| Claude Code | Unzip into `~/.claude/skills/`, or `.claude/skills/` in one project | `/promptfortify`, or say `FORTIFY this prompt` |
 | Codex | Unzip into `~/.agents/skills/`, or `.agents/skills/` in one project | `$promptfortify` |
 
-The ZIP already contains a `promptfortify` folder, so unzip it straight into the skills folder. Ready-made commands for Claude Code and Codex are [on the website](https://promptfortify.com/#install). Start a new session afterwards.
+The ZIP already contains a `promptfortify` folder, so unzip it straight into the skills folder. Ready-made commands for Claude Code and Codex are [on the website](https://promptfortify.com/#install). Start a new session afterwards. Codex and ChatGPT may not start the skill from a sentence alone, so call it by name there.
 
 | Mode | What it does |
 |---|---|
@@ -33,11 +33,11 @@ The ZIP already contains a `promptfortify` folder, so unzip it straight into the
 The skill's scanner also works by itself. It needs Python 3.10 or later and nothing else.
 
 ```bash
-python skills/promptfortify/scripts/scan_prompt.py --file prompt.txt
-python skills/promptfortify/scripts/scan_bundle.py candidate.zip ./folder prompt.txt --fail-on high
+python plugin/skills/promptfortify/scripts/scan_prompt.py --file prompt.txt
+python plugin/skills/promptfortify/scripts/scan_bundle.py candidate.zip ./folder prompt.txt --fail-on high
 ```
 
-Results are JSON with the kind and position of each finding, never the matched text. Nothing is executed, extracted or sent anywhere.
+Results are a short JSON summary: each kind of finding, how often it appears and the first positions. Add `--full` for every position. The matched text is never shown. Nothing is executed, extracted or sent anywhere.
 
 | Exit code | Meaning |
 |---|---|
@@ -49,7 +49,7 @@ Folder scans leave out `.git`, `node_modules`, `__pycache__` and media files, an
 
 ## Privacy
 
-The website processes prompts in your browser and never uploads or stores them. A link contains the whole prompt, so anyone who has an unprotected link can read it. Opening a prompt in an AI service sends it to that service, which may submit it right away. Do not put real passwords or keys in prompts.
+The website processes prompts in your browser and never uploads or stores them. A link contains the whole prompt, so anyone who has an unprotected link can read it. Opening a prompt in an AI service sends it to that service, which may submit it right away. Do not put real passwords or keys in prompts. See the [privacy page](https://promptfortify.com/privacy/).
 
 ## Development
 
@@ -58,18 +58,18 @@ You need Python 3.12 and Node 24. There is nothing to install for the build.
 ```bash
 python tools/build.py                                          # regenerate the built files
 npm test                                                       # JavaScript tests
-python -m unittest discover -s skills/promptfortify/scripts    # skill scanner tests
-python -m unittest discover -s tests                           # shared samples and install commands
+python -m unittest discover -s tests                           # Python tests
 python tools/test_site.py                                      # links, publishing rules, versions
 python -m http.server 8000                                     # preview at http://localhost:8000
 ```
 
 | Path | Contents |
 |---|---|
-| `index.html`, `404.html`, `assets/` | Website pages |
-| `skills/promptfortify/` | The skill. Its `scan_prompt.py` holds the detection rules that the browser also uses |
+| `index.html`, `404.html`, `privacy/`, `assets/` | Website pages |
+| `plugin/` | The plugin for the Anthropic and OpenAI directories: a manifest for each, a README and an icon |
+| `plugin/skills/promptfortify/` | The skill. Its `scan_prompt.py` holds the detection rules that the browser also uses |
 | `compressor/` | Compressor source, frozen third-party code and license texts |
-| `p/index.html`, `licenses/index.html`, `downloads/`, `compressor/src/rules.mjs` | Built by `tools/build.py`. Commit them, but never edit them by hand |
+| `p/index.html`, `licenses/index.html`, `downloads/`, `compressor/src/rules.mjs`, `plugin/LICENSE` | Built by `tools/build.py`. Commit them, but never edit them by hand |
 
 More detail: [testing](TESTING.md), [deployment](DEPLOYMENT.md), [compressor](compressor/README.md), [link format](compressor/docs/LINK-FORMAT.md), [security notes](compressor/docs/SECURITY.md), [changes](CHANGELOG.md), [reporting a security problem](SECURITY.md).
 

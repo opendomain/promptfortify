@@ -1,0 +1,20 @@
+{
+  "name": "promptfortify",
+  "version": "0.5.0",
+  "description": "Review AI prompts, scripts and skills for risky instructions before you run them.",
+  "author": {
+    "name": "opendomain",
+    "url": "https://github.com/opendomain"
+  },
+  "homepage": "https://promptfortify.com/",
+  "repository": "https://github.com/opendomain/promptfortify",
+  "license": "MIT",
+  "keywords": [
+    "prompt-injection",
+    "security",
+    "prompt-review",
+    "prompts",
+    "safety"
+  ],
+  "displayName": "PromptFortify"
+}

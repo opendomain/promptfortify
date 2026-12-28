@@ -1,12 +1,11 @@
 """Bounded static inspection of UTF-8 files, folders and ZIP archives; never extracts or executes."""
 import argparse
-import json
 import os
 from pathlib import Path, PurePosixPath
 import stat
 import sys
 import zipfile
-from scan_prompt import scan, MAX_BYTES
+from scan_prompt import scan, summarize, render, MAX_BYTES, RANK
 
 MAX_FILES = 256
 MAX_TOTAL = 16_000_000
@@ -168,12 +167,12 @@ def main():
     p.add_argument("paths", nargs="+")
     p.add_argument("--fail-on", choices=["low","medium","high"])
     p.add_argument("--strict", action="store_true", help="Also exit 2 when media files or .git, node_modules and __pycache__ folders were left out")
+    p.add_argument("--full", action="store_true", help="Print every finding for every file instead of a short summary; can be very long")
     args = p.parse_args()
     report = scan_bundle(args.paths)
-    print(json.dumps(report, indent=2, ensure_ascii=True))
+    print(render(report if args.full else summarize(report, [(f["path"], f["findings"]) for f in report["files"]], ("skipped", "excluded"))))
     if report["incomplete"] or (args.strict and report["excluded"]):
         return 2
-    ranks = {"low":1,"medium":2,"high":3}
-    return int(bool(args.fail_on and any(ranks[f["severity"]] >= ranks[args.fail_on] for file in report["files"] for f in file["findings"])))
+    return int(bool(args.fail_on and any(RANK[f["severity"]] >= RANK[args.fail_on] for file in report["files"] for f in file["findings"])))
 if __name__ == "__main__":
     sys.exit(main())

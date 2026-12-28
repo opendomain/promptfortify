@@ -167,10 +167,44 @@ def scan(raw, filename=None):
             "findings_total": total, "findings_truncated": total > len(findings),
             "findings": findings, "limitation": "Heuristic signals only; requires contextual review."}
 
+MAX_OUTPUT = 10_000  # AI tools often cut command output off, some at 10,000 characters
+RANK = {"high": 3, "medium": 2, "low": 1}
+
+def render(report):
+    return json.dumps(report, indent=2, ensure_ascii=True)
+
+def summarize(report, files, lists=()):
+    """Short version of a report: findings grouped by kind, with a few positions each, worst first."""
+    groups = {}
+    for path, findings in files:
+        for f in findings:
+            group = groups.setdefault((-RANK[f["severity"]], f["category"]), {"count": 0, "files": set(), "where": []})
+            group["count"] += 1
+            group["files"].add(path)
+            group["where"].append(f"{path}:{f['line']}:{f['column']}" if path else f"{f['line']}:{f['column']}")
+    severity = {rank: name for name, rank in RANK.items()}
+    # Keep every kind and count; give up positions, least severe first, until the text fits.
+    for shown in ({3: 5, 2: 3, 1: 1}, {3: 3, 2: 1, 1: 0}, {3: 1, 2: 0, 1: 0}, {3: 0, 2: 0, 1: 0}):
+        short = {k: v for k, v in report.items() if k not in ("findings", "files", *lists)}
+        for name in lists:
+            reasons = {}
+            for item in report[name]:
+                reasons[item["reason"]] = reasons.get(item["reason"], 0) + 1
+            short[name] = {"count": len(report[name]), "reasons": reasons, "examples": [i["path"] for i in report[name][:shown[3]]]}
+        short["findings_by_kind"] = [
+            {"severity": severity[-rank], "category": category, "count": g["count"],
+             **({"files": len(g["files"])} if lists else {}), "where": g["where"][:shown[-rank]]}
+            for (rank, category), g in sorted(groups.items())]
+        short["note"] = "Summary. Run again with --full for every position (file:line:column)." if lists else "Summary. Run again with --full for every position (line:column)."
+        if len(render(short)) <= MAX_OUTPUT:
+            break
+    return short
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--file", type=Path, help="UTF-8 candidate text; default: stdin")
     parser.add_argument("--fail-on", choices=["low", "medium", "high"], help="Exit 1 if a finding meets threshold; exit 2 for unreadable or incomplete scan")
+    parser.add_argument("--full", action="store_true", help="Print every finding instead of a short summary; can be very long")
     args = parser.parse_args()
     try:
         if args.file:
@@ -184,11 +218,10 @@ def main():
     except (OSError, ValueError, UnicodeError, RecursionError, MemoryError):
         print(json.dumps({"error": "Input unavailable, too large, or not valid UTF-8; scan not performed."}))
         return 2
-    print(json.dumps(report, indent=2, ensure_ascii=True))
+    print(render(report if args.full else summarize(report, [("", report["findings"])])))
     if report["findings_truncated"] or any(f["category"] in {"decode-limit","python-ast-incomplete"} for f in report["findings"]):
         return 2
-    scale = {"low": 1, "medium": 2, "high": 3}
-    return int(bool(args.fail_on and any(scale[f["severity"]] >= scale[args.fail_on] for f in report["findings"])))
+    return int(bool(args.fail_on and any(RANK[f["severity"]] >= RANK[args.fail_on] for f in report["findings"])))
 
 if __name__ == "__main__":
     sys.exit(main())

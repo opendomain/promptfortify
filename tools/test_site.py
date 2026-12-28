@@ -6,7 +6,7 @@ import base64, functools, hashlib, http.server, json, re, subprocess, threading,
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = 'https://promptfortify.com/'
-PUBLISHED = ['index.html', '404.html', 'p/index.html', 'licenses/index.html']
+PUBLISHED = ['index.html', '404.html', 'p/index.html', 'licenses/index.html', 'privacy/index.html']
 read = lambda name: (ROOT / name).read_text(encoding='utf-8')
 
 class Page(HTMLParser):
@@ -40,8 +40,8 @@ def check_publishing():
     assert read('CNAME').strip() == 'promptfortify.com'
     assert not (ROOT / '.nojekyll').exists(), '.nojekyll would disable the _config.yml exclusions'
     config = read('_config.yml')
-    for source in ('compressor', 'skills', 'tests', 'tools', '"*.md"'): assert f'\n  - {source}\n' in config, source
-    public = {'index.html', '404.html', 'robots.txt', 'sitemap.xml', 'CNAME', '_config.yml', 'p', 'assets', 'downloads', 'licenses'}
+    for source in ('compressor', 'plugin', 'tests', 'tools', '"*.md"'): assert f'\n  - {source}\n' in config, source
+    public = {'index.html', '404.html', 'robots.txt', 'sitemap.xml', 'CNAME', '_config.yml', 'p', 'assets', 'downloads', 'licenses', 'privacy'}
     top = {f.split('/')[0] for f in subprocess.run(['git', 'ls-files'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()}
     for entry in top - public:
         assert entry.startswith('.') or entry.endswith('.md') or f'\n  - {entry}\n' in config + '\n', f'{entry} would be published; exclude it in _config.yml'
@@ -56,11 +56,29 @@ def check_skill():
     with zipfile.ZipFile(ROOT / 'downloads/promptfortify-skill.zip') as z:
         assert not z.testzip()
         for n in z.namelist():
-            source = ROOT / 'LICENSE' if n == 'promptfortify/LICENSE' else ROOT / 'skills' / n
+            source = ROOT / 'LICENSE' if n == 'promptfortify/LICENSE' else ROOT / 'plugin/skills' / n
             assert z.read(n) == source.read_bytes(), n
 
+def check_plugin():
+    """The parts of the skill spec and of the Anthropic and OpenAI directory rules that can be checked offline."""
+    shared, claude = json.loads(read('plugin/plugin.json')), json.loads(read('plugin/.claude-plugin/plugin.json'))
+    for key in ('name', 'version', 'description', 'author', 'homepage', 'repository', 'license', 'keywords'): assert shared[key] == claude[key], f'the two manifests differ: {key}'
+    listing = shared['extensions']['com.openai']['interface']
+    for key, limit in {'displayName': 30, 'shortDescription': 30, 'longDescription': 4000, 'developerName': 80}.items(): assert 0 < len(listing[key]) <= limit, key
+    assert len(listing['defaultPrompt']) <= 3 and all(len(p) <= 128 for p in listing['defaultPrompt'])
+    for key in ('composerIcon', 'logo'):
+        icon = (ROOT / 'plugin' / listing[key]).read_bytes(); size = [int.from_bytes(icon[i:i + 4], 'big') for i in (16, 20)]
+        assert icon[:4] == b'\x89PNG' and size[0] == size[1] and 512 <= size[0] <= 2048, f'{key} must be a square PNG of 512 to 2048 pixels'
+    assert listing['privacyPolicyURL'] == SITE + 'privacy/'
+    assert len(re.sub(r'```.*?```', '', read('plugin/README.md'), flags=re.S).split()) >= 40 and read('plugin/LICENSE') == read('LICENSE')
+    header, body = re.fullmatch(r'---\n(.*?)\n---\n(.*)', read('plugin/skills/promptfortify/SKILL.md'), re.S).groups()
+    fields = dict(line.split(': ', 1) for line in header.splitlines())
+    assert fields['name'] == 'promptfortify' and 0 < len(fields['description']) <= 1024 and not re.search('[<>]', header) and body.count('\n') < 500
+    assert set(fields) <= {'name', 'description', 'license', 'compatibility', 'metadata', 'allowed-tools'}
+    for f in subprocess.run(['git', 'ls-files', '-s', 'plugin'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines(): assert not f.startswith('120000'), 'symbolic link in the plugin'
+
 def check_versions():
-    versions = {json.loads(read(f))['version'] for f in ('package.json', 'compressor/package.json', 'compressor/package-lock.json')}
+    versions = {json.loads(read(f))['version'] for f in ('package.json', 'compressor/package.json', 'compressor/package-lock.json', 'plugin/plugin.json', 'plugin/.claude-plugin/plugin.json')}
     versions.add(re.search(r'^## ([0-9.]+)', read('CHANGELOG.md'), re.M).group(1))
     assert len(versions) == 1, f'versions differ: {versions}'
 
@@ -74,9 +92,9 @@ def check_serving():
             with urllib.request.urlopen(f'http://127.0.0.1:{server.server_port}{route}', timeout=60) as res:
                 assert res.status == 200 and hashlib.sha256(res.read()).digest() == hashlib.sha256((ROOT / file).read_bytes()).digest(), route
         with ThreadPoolExecutor(4) as pool:
-            list(pool.map(fetch, [('/', 'index.html'), ('/p/', 'p/index.html'), ('/licenses/', 'licenses/index.html'), ('/downloads/promptfortify-skill.zip', 'downloads/promptfortify-skill.zip')]))
+            list(pool.map(fetch, [('/', 'index.html'), ('/p/', 'p/index.html'), ('/licenses/', 'licenses/index.html'), ('/privacy/', 'privacy/index.html'), ('/downloads/promptfortify-skill.zip', 'downloads/promptfortify-skill.zip')]))
         server.shutdown()
 
 if __name__ == '__main__':
-    for check in (check_pages, check_publishing, check_compressor, check_skill, check_versions, check_serving):
+    for check in (check_pages, check_publishing, check_compressor, check_skill, check_plugin, check_versions, check_serving):
         check(); print('PASS', check.__name__[6:], flush=True)

@@ -3,7 +3,7 @@
 title: PromptFortify
 exclude:
   - compressor
-  - skills
+  - plugin
   - tests
   - tools
   - "*.md"

@@ -4,7 +4,7 @@ Every push to `main` publishes the repository root to https://promptfortify.com 
 
 ## Release
 
-1. Change the version in `package.json`, `compressor/package.json`, `compressor/package-lock.json` and the top of `CHANGELOG.md`.
+1. Change the version in `package.json`, `compressor/package.json`, `compressor/package-lock.json`, `plugin/plugin.json`, `plugin/.claude-plugin/plugin.json` and the top of `CHANGELOG.md`. `tools/test_site.py` fails if they differ.
 2. Run `python tools/build.py`, then the tests in [TESTING.md](TESTING.md).
 3. Commit, including the built files, and push to `main`.
 4. When GitHub's tests pass, tag the commit: `git tag vX.Y.Z && git push origin vX.Y.Z`.
@@ -14,6 +14,24 @@ Every push to `main` publishes the repository root to https://promptfortify.com 
 COMPRESSOR_URL=https://promptfortify.com/p/ python compressor/tests/smoke.py
 SITE_LIVE=1 python tests/site_smoke.py
 ```
+
+## Plugin directories
+
+Push the release first: both directories check the public repository or the public web pages.
+
+**Anthropic** ([guide](https://claude.com/docs/plugins/submit)). You need a paid Claude plan, with a GitHub account connected that can push to this repository.
+
+1. Open [claude.ai/directory/manage](https://claude.ai/directory/manage), then **Submit new → Plugin bundle**.
+2. Repository `opendomain/promptfortify`, plugin path `plugin`. Leave the branch empty to follow `main`.
+3. Select **Validate**, fix anything marked **Blocking**, answer the questions and submit.
+
+**OpenAI** ([guide](https://learn.chatgpt.com/plugins/deploy/submission)). You need an OpenAI Platform organization with a verified individual or business identity. The listing shows the verified name.
+
+1. Run `python tools/build.py`, which writes `dist/promptfortify-plugin.zip`.
+2. Open [platform.openai.com/plugins](https://platform.openai.com/plugins), select **Upload new or existing plugin**, choose your identity and upload that ZIP.
+3. Resolve the findings, then select **Submit for review**.
+
+Anthropic picks up new versions from GitHub by itself. OpenAI needs a new ZIP for every version.
 
 ## What gets published
 

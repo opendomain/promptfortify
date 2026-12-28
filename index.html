@@ -65,22 +65,24 @@
     </div>
   </section>
   <section id="install" class="section wrap install-section">
-    <div class="section-title"><div><p class="eyebrow">INSTALL</p><h2>Pick your AI tool.</h2></div><p>All of these use the <a class="inline-link" href="downloads/promptfortify-skill.zip" download>same skill ZIP</a>. Start a new session afterwards, then say “FORTIFY this prompt”.</p></div>
+    <div class="section-title"><div><p class="eyebrow">INSTALL</p><h2>Pick your AI tool.</h2></div><p>All of these use the <a class="inline-link" href="downloads/promptfortify-skill.zip" download>same skill ZIP</a>. Start a new session afterwards.</p></div>
     <div class="install-grid">
-      <article><h3>Claude app</h3><ol><li>Download the skill ZIP.</li><li>Open <b>Plugins</b> in the sidebar, choose <b>Add</b>, then <b>Upload plugin</b>.</li><li>Select the ZIP.</li></ol><p>If you see <b>Customize</b> instead: Skills, <b>+</b>, Create skill, Upload a skill.</p></article>
-      <article><h3>ChatGPT</h3><ol><li>Download the skill ZIP.</li><li>Open <b>Skills</b>, choose <b>Add</b>, then <b>Upload from your computer</b>.</li><li>Select the ZIP.</li></ol><p>Skills are not available on every plan.</p></article>
+      <article><h3>Claude app</h3><ol><li>Download the skill ZIP.</li><li>Open <b>Plugins</b> in the sidebar, choose <b>Add</b>, then <b>Upload plugin</b>.</li><li>Select the ZIP.</li></ol><p>If you see <b>Customize</b> instead: Skills, <b>+</b>, Create skill, Upload a skill.</p><p class="start">Then say <code>FORTIFY this prompt</code></p></article>
+      <article><h3>ChatGPT</h3><ol><li>Download the skill ZIP.</li><li>Open <b>Skills</b>, choose <b>Add</b>, then <b>Upload from your computer</b>.</li><li>Select the ZIP.</li></ol><p>Skills are not available on every plan.</p><p class="start">Then type <code>@promptfortify</code></p></article>
       <article class="wide"><h3>Claude Code</h3>
         <div class="command"><div class="command-head"><span>Mac and Linux</span><button class="text-btn" data-copy="claude-unix">Copy</button></div><code id="claude-unix">curl -fsSLo /tmp/promptfortify.zip https://promptfortify.com/downloads/promptfortify-skill.zip &amp;&amp; mkdir -p ~/.claude/skills &amp;&amp; (unzip -oq /tmp/promptfortify.zip -d ~/.claude/skills || python3 -m zipfile -e /tmp/promptfortify.zip ~/.claude/skills)</code></div>
         <div class="command"><div class="command-head"><span>Windows PowerShell</span><button class="text-btn" data-copy="claude-windows">Copy</button></div><code id="claude-windows">iwr https://promptfortify.com/downloads/promptfortify-skill.zip -OutFile $env:TEMP\promptfortify.zip; Expand-Archive $env:TEMP\promptfortify.zip $HOME\.claude\skills -Force</code></div>
+        <p class="start">Then type <code>/promptfortify</code></p>
       </article>
       <article class="wide"><h3>Codex</h3>
         <div class="command"><div class="command-head"><span>Mac and Linux</span><button class="text-btn" data-copy="codex-unix">Copy</button></div><code id="codex-unix">curl -fsSLo /tmp/promptfortify.zip https://promptfortify.com/downloads/promptfortify-skill.zip &amp;&amp; mkdir -p ~/.agents/skills &amp;&amp; (unzip -oq /tmp/promptfortify.zip -d ~/.agents/skills || python3 -m zipfile -e /tmp/promptfortify.zip ~/.agents/skills)</code></div>
         <div class="command"><div class="command-head"><span>Windows PowerShell</span><button class="text-btn" data-copy="codex-windows">Copy</button></div><code id="codex-windows">iwr https://promptfortify.com/downloads/promptfortify-skill.zip -OutFile $env:TEMP\promptfortify.zip; Expand-Archive $env:TEMP\promptfortify.zip $HOME\.agents\skills -Force</code></div>
+        <p class="start">Then type <code>$promptfortify</code></p>
       </article>
     </div>
   </section>
   <section id="about" class="section wrap about"><div><p class="eyebrow">KNOW THE LIMITS</p><h2>Security starts with review.</h2><p>PromptFortify flags common warning patterns, not every possible attack. A clean report does not guarantee safety, and some legitimate development prompts will trigger findings.</p><p>Unencrypted links can be read by anyone who has them, and opening a prompt in an AI service sends it to that service.</p></div><div class="about-list"><h3>What the safety check looks for</h3><ul><li>Instruction overrides and hidden controls</li><li>Credential requests and sensitive paths</li><li>Downloaded code, destructive commands and installation</li><li>External links, transfers and encoded payloads</li></ul><p>The skill’s Python scanner also handles ZIP archives, folders, multiple files and Python syntax checks, and reports anything it skipped.</p><p>Use least privilege and an isolated environment for execution. The scanner does not create a sandbox.</p></div></section>
 </main>
-<footer class="wrap footer"><a class="brand" href="#">Prompt<span class="accent">Fortify</span></a><span>© 2026 opendomain · <a href="licenses/">Licenses</a></span><a href="https://github.com/opendomain/promptfortify">Source code ↗</a></footer>
+<footer class="wrap footer"><a class="brand" href="#">Prompt<span class="accent">Fortify</span></a><span>© 2026 opendomain · <a href="licenses/">Licenses</a> · <a href="privacy/">Privacy</a></span><a href="https://github.com/opendomain/promptfortify">Source code ↗</a></footer>
 </body>
 </html>

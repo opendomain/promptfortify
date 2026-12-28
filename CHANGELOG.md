@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0 — 2026-12-28
+
+- Packaged the skill as a plugin, ready to submit to the Anthropic and OpenAI plugin directories. It now lives in `plugin/skills/promptfortify`, with a manifest for each. `tools/build.py` also writes `dist/promptfortify-plugin.zip`, the file to upload to OpenAI.
+- The skill's scanners print a short summary that stays under 10,000 characters, because AI tools often cut longer output off. **Changed:** the full list of findings now needs `--full`. Exit codes are the same.
+- The skill's header names its license and says when not to use it. Its tests moved out of the download.
+- The website says how to start the skill in each tool. Codex and ChatGPT may not start it from a sentence alone.
+- Added a privacy page.
+
 ## 0.4.1 — 2026-12-28
 
 - Compressor: removed the "Share address" section. Links always use the address of the page itself, without any query string, or https://promptfortify.com/p/ from a local copy.

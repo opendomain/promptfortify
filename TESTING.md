@@ -4,9 +4,8 @@
 
 ```bash
 python tools/build.py --check                                  # built files are up to date
-python tools/test_site.py                                      # links, publishing rules, skill ZIP, versions
-python -m unittest discover -s skills/promptfortify/scripts    # skill scanners
-python -m unittest discover -s tests                           # shared samples and install commands
+python tools/test_site.py                                      # links, publishing rules, skill and plugin format, versions
+python -m unittest discover -s tests                           # skill scanners, shared samples and install commands
 npm test                                                       # browser scanner, link formats, encryption, AI-service links
 ```
 
@@ -16,7 +15,7 @@ The browser tests need Playwright:
 pip install playwright==1.66.1
 python -m playwright install chromium firefox webkit
 python compressor/tests/smoke.py       # the compressor
-python tests/site_smoke.py             # homepage, licenses and 404 pages
+python tests/site_smoke.py             # homepage, licenses, privacy and 404 pages
 ```
 
 | Setting | Effect |
@@ -31,13 +30,24 @@ Name one or more cases to run only those, for example `python compressor/tests/s
 ## What the browser tests cover
 
 - **Compressor:** one prompt box, editing opened prompts, locking and unlocking of buttons, password rules, protected links and older links, exact round trips, inert markup, over-long prompts, damaged links, reloads, everyday prompts and attacks. They also fail on page errors and network requests.
-- **Website:** both choices, the menu and page width on a desktop and a phone-size screen, copy buttons, the licenses page and the "page not found" page.
+- **Website:** both choices, the menu and page width on a desktop and a phone-size screen, copy buttons, and the licenses, privacy and "page not found" pages.
 
 ## Detection samples
 
 `tests/fixtures/prompt-samples.json` holds everyday prompts that must not be blocked, and attacks that must be. Both scanners are tested on it.
 
 These samples were used to tune the rules, so passing them says little about new prompts. To check that, 24 other everyday prompts and 12 other attacks were written before the last rule change. The skill's rules then raised no false alarm and caught 11 of the 12, compared with 1 false alarm and 8 caught before version 0.4.0. The missed attack was then fixed, so that set is now used up too. It is small, and written by the same author as the rules: treat it as a sanity check, not a detection rate.
+
+## Skill and plugin format
+
+`tools/test_site.py` checks the main rules offline. The official validators check more. With [Claude Code](https://code.claude.com/docs/en/setup) and the [skills-ref](https://github.com/agentskills/agentskills/tree/main/skills-ref) library installed:
+
+```bash
+claude plugin validate plugin
+skills-ref validate plugin/skills/promptfortify
+```
+
+Both directories also run their own scans after you submit. Those cannot be run from here.
 
 ## Not tested
 
