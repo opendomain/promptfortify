@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 — 2026-12-28
+
+- The compressor can be installed as an app and works offline. After one visit, it opens, reloads, checks, compresses, protects and opens links without a connection. AI-service buttons still need one.
+- An **Install app** button installs it in Chrome and Edge, and explains the steps in other browsers.
+- Only the page itself is saved for offline use, never prompts or links. Online, the newest version always loads.
+- The skill is unchanged.
+
 ## 0.5.3 — 2026-12-28
 
 - Compressor: the ChatGPT, Gemini and Claude buttons now open longer prompts directly. The address can be up to 16,000 characters, up from 8,000, which fits nearly every 8,000-character prompt in English.

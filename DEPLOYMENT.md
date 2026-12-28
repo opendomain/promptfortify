@@ -12,6 +12,7 @@ Every push to `main` publishes the repository root to https://promptfortify.com 
 
 ```bash
 COMPRESSOR_URL=https://promptfortify.com/p/ python compressor/tests/smoke.py
+COMPRESSOR_URL=https://promptfortify.com/p/ python compressor/tests/offline.py
 SITE_LIVE=1 python tests/site_smoke.py
 ```
 
@@ -38,6 +39,10 @@ Anthropic picks up new versions from GitHub by itself. OpenAI needs a new ZIP fo
 ## What gets published
 
 `_config.yml` lists what stays off the website: source, tests, tools and Markdown files. Add any new non-website folder there; `tools/test_site.py` fails if you forget. Do not add `.nojekyll`, which would turn those exclusions off. `CNAME` holds the domain.
+
+## Offline copy
+
+Visitors' browsers keep a copy of `/p/` through `p/sw.js`. Online they still get each release as soon as it is live, so nothing extra is needed. To withdraw offline use, do not just delete `sw.js`: publish a version whose `activate` step deletes the cache and calls `self.registration.unregister()`, and remove the registration from `app.js`.
 
 ## Settings
 

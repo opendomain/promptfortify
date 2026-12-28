@@ -42,4 +42,5 @@ jobs:
       - run: pip install playwright==1.66.1
       - run: python -m playwright install --with-deps ${{ matrix.browser }}
       - run: python compressor/tests/smoke.py
+      - run: python compressor/tests/offline.py
       - run: python tests/site_smoke.py

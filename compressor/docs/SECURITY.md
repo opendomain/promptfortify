@@ -8,7 +8,8 @@ A link can carry anything: broken data, active HTML, hidden instructions or a de
 - **Prompt text** is only ever placed in a text box, never parsed as HTML by the page.
 - **The scanner** runs in a sandboxed frame with its own origin and no network access. The page accepts results only from that frame, for the current request.
 - **Nothing leaves the page** until the check passes or each problem is acknowledged. Editing, importing, clearing or opening another link withdraws that approval immediately. A failed or incomplete check cannot be acknowledged away.
-- **The page** loads nothing from other sites and stores nothing. After a protected link is unlocked, its password stays in the page's password fields so that a re-shared copy stays protected. Clear, or opening another link, removes it.
+- **The page** loads nothing from other sites and stores no prompts, links or passwords. After a protected link is unlocked, its password stays in the page's password fields so that a re-shared copy stays protected. Clear, or opening another link, removes it.
+- **The offline copy** holds only the page's own code. It cannot pin an old version: whenever the site answers, the newest page is used and replaces the copy.
 
 ## What it does not do
 

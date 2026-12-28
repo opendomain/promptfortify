@@ -2,10 +2,22 @@
 
 **Review AI prompts before you run them.** Website: [promptfortify.com](https://promptfortify.com/)
 
-- **[Prompt compressor](https://promptfortify.com/p/):** checks a prompt in your browser, compresses it into a short link, optionally with a password, and opens it in ChatGPT, Claude, Gemini or Copilot.
+- **[Prompt compressor](https://promptfortify.com/p/):** checks a prompt in your browser, compresses it into a short link, optionally with a password, and opens it in ChatGPT, Claude, Gemini or Copilot. It can be installed as an app and works offline.
 - **[AI skill](plugin/skills/promptfortify):** a deeper review inside the AI tool you already use, with five modes: SCAN, CLEAN, OPTIONS, RUN and FORTIFY.
 
 Both look for common warning patterns. A clean result does not prove a prompt is safe.
+
+## Install the compressor as an app
+
+Open [the compressor](https://promptfortify.com/p/) once while online. Your browser keeps a copy of the page, so it opens without a connection from then on, installed or not.
+
+| Browser | How to install |
+|---|---|
+| Chrome, Edge | **Install app** on the page, or the install icon in the address bar |
+| iPhone, iPad | **Share → Add to Home Screen** |
+| Safari on a Mac | **File → Add to Dock** |
+
+Offline you can check, compress, protect and open prompts. AI-service buttons need a connection. When you are online, the app always loads the newest version.
 
 ## Install the skill
 
@@ -49,7 +61,7 @@ Folder scans leave out `.git`, `node_modules`, `__pycache__` and media files, an
 
 ## Privacy
 
-The website processes prompts in your browser and never uploads or stores them. A link contains the whole prompt, so anyone who has an unprotected link can read it. Opening a prompt in an AI service sends it to that service, which may submit it right away. Do not put real passwords or keys in prompts. See the [privacy page](https://promptfortify.com/privacy/).
+The website processes prompts in your browser and never uploads or stores them. The offline copy holds only the page itself. A link contains the whole prompt, so anyone who has an unprotected link can read it. Opening a prompt in an AI service sends it to that service, which may submit it right away. Do not put real passwords or keys in prompts. See the [privacy page](https://promptfortify.com/privacy/).
 
 ## Development
 
@@ -70,7 +82,7 @@ python -m http.server 8000                                     # preview at http
 | `plugin/skills/promptfortify/` | The skill. Its `scan_prompt.py` holds the detection rules that the browser also uses |
 | `compressor/` | Compressor source, frozen third-party code and license texts |
 | `plugin-claude/` | The text-only plugin for Anthropic's directory, without the Python scanners |
-| `p/index.html`, `licenses/index.html`, `downloads/`, `compressor/src/rules.mjs`, `plugin/LICENSE`, `plugin-claude/` | Built by `tools/build.py`. Commit them, but never edit them by hand |
+| `p/`, `licenses/index.html`, `downloads/`, `compressor/src/rules.mjs`, `plugin/LICENSE`, `plugin-claude/` | Built by `tools/build.py`. Commit them, but never edit them by hand |
 
 More detail: [testing](TESTING.md), [deployment](DEPLOYMENT.md), [compressor](compressor/README.md), [link format](compressor/docs/LINK-FORMAT.md), [security notes](compressor/docs/SECURITY.md), [changes](CHANGELOG.md), [reporting a security problem](SECURITY.md).
 

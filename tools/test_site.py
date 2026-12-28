@@ -2,7 +2,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 from pathlib import Path
-import base64, functools, hashlib, http.server, json, re, subprocess, threading, urllib.request, zipfile
+import base64, functools, hashlib, http.server, json, re, struct, subprocess, threading, urllib.request, zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = 'https://promptfortify.com/'
@@ -51,6 +51,17 @@ def check_compressor():
     scanner = base64.b64decode(re.search(r'id="scanner-code" type="text/plain">([^<]+)', app).group(1)).decode('utf-8')
     assert read('compressor/src/rules.mjs').replace('export const rules', 'const rules', 1) in scanner and 'SharedScan(text)' in scanner
     for url in ('https://chatgpt.com/', 'https://gemini.google.com/app', 'https://copilot.microsoft.com/', 'https://claude.ai/new'): assert url in app
+
+def check_app():
+    """The install manifest, its icons and the script that keeps the offline copy."""
+    app, manifest, worker = read('p/index.html'), json.loads(read('p/app.webmanifest')), read('p/sw.js')
+    assert manifest['start_url'] == manifest['scope'] == './' and manifest['display'] == 'standalone' and manifest['name'] and manifest['short_name']
+    for icon in manifest['icons']:
+        data = (ROOT / 'p' / icon['src']).read_bytes(); assert data[:8] == b'\x89PNG\r\n\x1a\n', icon
+        assert '{}x{}'.format(*struct.unpack('>II', data[16:24])) == icon['sizes'], icon
+    assert {'192x192', '512x512'} <= {i['sizes'] for i in manifest['icons']} and any(i.get('purpose') == 'maskable' for i in manifest['icons'])
+    for part in ('<link rel="manifest" href="app.webmanifest">', "manifest-src 'self'", "worker-src 'self' blob:", "connect-src 'none'", "register('sw.js')"): assert part in app, part
+    assert 'http' not in worker and 'importScripts' not in worker, 'the offline script must not contact other sites'
 
 def check_skill():
     with zipfile.ZipFile(ROOT / 'downloads/promptfortify-skill.zip') as z:
@@ -108,9 +119,9 @@ def check_serving():
             with urllib.request.urlopen(f'http://127.0.0.1:{server.server_port}{route}', timeout=60) as res:
                 assert res.status == 200 and hashlib.sha256(res.read()).digest() == hashlib.sha256((ROOT / file).read_bytes()).digest(), route
         with ThreadPoolExecutor(4) as pool:
-            list(pool.map(fetch, [('/', 'index.html'), ('/p/', 'p/index.html'), ('/licenses/', 'licenses/index.html'), ('/privacy/', 'privacy/index.html'), ('/downloads/promptfortify-skill.zip', 'downloads/promptfortify-skill.zip')]))
+            list(pool.map(fetch, [('/', 'index.html'), ('/p/', 'p/index.html'), ('/p/sw.js', 'p/sw.js'), ('/p/app.webmanifest', 'p/app.webmanifest'), ('/licenses/', 'licenses/index.html'), ('/privacy/', 'privacy/index.html'), ('/downloads/promptfortify-skill.zip', 'downloads/promptfortify-skill.zip')]))
         server.shutdown()
 
 if __name__ == '__main__':
-    for check in (check_pages, check_publishing, check_compressor, check_skill, check_plugin, check_plugin_claude, check_versions, check_serving):
+    for check in (check_pages, check_publishing, check_compressor, check_app, check_skill, check_plugin, check_plugin_claude, check_versions, check_serving):
         check(); print('PASS', check.__name__[6:], flush=True)

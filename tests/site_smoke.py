@@ -18,7 +18,7 @@ def local(route):
 with sync_playwright() as p:
     browser = launch(p)
     for width in (1280, 375):
-        context = browser.new_context(viewport={'width': width, 'height': 800}); errors = []
+        context = browser.new_context(viewport={'width': width, 'height': 800}, service_workers='block'); errors = []
         if not environ.get('SITE_LIVE'): context.route(SITE + '/**', local)
         page = context.new_page(); page.on('pageerror', lambda e: errors.append(str(e)))
         page.on('response', lambda r: errors.append(f'{r.status} {r.url}') if r.status >= 400 and 'no-such-page' not in r.url else None)

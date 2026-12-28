@@ -15,6 +15,7 @@ The browser tests need Playwright:
 pip install playwright==1.66.1
 python -m playwright install chromium firefox webkit
 python compressor/tests/smoke.py       # the compressor
+python compressor/tests/offline.py     # offline use and installing
 python tests/site_smoke.py             # homepage, licenses, privacy and 404 pages
 ```
 
@@ -22,7 +23,7 @@ python tests/site_smoke.py             # homepage, licenses, privacy and 404 pag
 |---|---|
 | `BROWSER=firefox` or `webkit` | Use another browser. The default is `chromium` |
 | `CHROMIUM_PATH=/path/to/chrome` | Use an installed Chrome instead of Playwright's |
-| `COMPRESSOR_URL=https://promptfortify.com/p/` | Run `smoke.py` against the live page |
+| `COMPRESSOR_URL=https://promptfortify.com/p/` | Run `smoke.py` or `offline.py` against the live page |
 | `SITE_LIVE=1` | Run `site_smoke.py` against the live site |
 
 Name one or more cases to run only those, for example `python compressor/tests/smoke.py typed encrypted`. GitHub runs everything on every push: the first group on Linux, Windows and macOS, and the browser tests in Chromium, Firefox and WebKit.
@@ -30,6 +31,7 @@ Name one or more cases to run only those, for example `python compressor/tests/s
 ## What the browser tests cover
 
 - **Compressor:** light theme and 8,000-character link length by default, AI-service buttons for short and long prompts, one prompt box, editing opened prompts, locking and unlocking of buttons, password rules, protected links and older links, exact round trips, inert markup, over-long prompts, damaged links, reloads, everyday prompts and attacks. They also fail on page errors and network requests.
+- **Offline:** opening the page, links and reloads with the server cut off, what is saved, updates, failing and stalled servers, the install button, and Chrome's own install check. Installing on a real phone has to be tried by hand.
 - **Website:** both choices, the menu and page width on a desktop and a phone-size screen, copy buttons, and the licenses, privacy and "page not found" pages.
 
 ## Detection samples

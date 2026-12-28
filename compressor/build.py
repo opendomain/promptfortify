@@ -21,4 +21,6 @@ scanner=vendor('guard-libs.js')+'\n'+vendor('guard.js')+'\nconst SharedScan=(()=
 b64=lambda s:base64.b64encode(s.encode('utf-8')).decode('ascii'); app=read('format.js')+'\n'+read('providers.js')+'\n'+read('app.js');app=app.replace("atob($('worker-code').textContent.trim())","dec.decode(Uint8Array.from(atob($('worker-code').textContent.trim()),c=>c.charCodeAt(0)))").replace("atob($('scanner-code').textContent.trim())","dec.decode(Uint8Array.from(atob($('scanner-code').textContent.trim()),c=>c.charCodeAt(0)))")
 html=read('index.html').replace('/* CSS */',read('style.css')).replace('__WORKER__',b64(worker)).replace('__SCANNER__',b64(scanner)).replace('/* APP */',app).replace('__ICON__',base64.b64encode((site/'assets/icon-32.png').read_bytes()).decode('ascii'))
 assert '__ICON__' not in html and '__WORKER__' not in html and '__SCANNER__' not in html
-a.output.parent.mkdir(parents=True,exist_ok=True);a.output.write_bytes(html.encode('utf-8'));print('Built compressor',len(html.encode()),'bytes')
+a.output.parent.mkdir(parents=True,exist_ok=True);a.output.write_bytes(html.encode('utf-8'))
+for n in ('sw.js','app.webmanifest'): (a.output.parent/n).write_bytes((src/n).read_bytes())  # offline copy and installing
+print('Built compressor',len(html.encode()),'bytes')
