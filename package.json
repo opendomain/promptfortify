@@ -1,0 +1,15 @@
+{
+  "name": "promptfortify",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "python tools/build.py",
+    "test": "node --test tests/scanner.test.js tests/shared-findings.test.js && node compressor/tests/providers.cjs && node compressor/tests/codecs.cjs && node compressor/tests/integrity.cjs",
+    "check": "python tools/build.py --check"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  }
+}

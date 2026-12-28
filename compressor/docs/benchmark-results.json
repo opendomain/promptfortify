@@ -1,0 +1,110 @@
+{
+  "passed": 15,
+  "rows": [
+    {
+      "sample": "Plan three days in Lisbon.",
+      "bytes": 26,
+      "kind": "b",
+      "fragment": 65,
+      "ms": 365
+    },
+    {
+      "sample": "Plan three days in Lisbon.",
+      "bytes": 26,
+      "kind": "t",
+      "fragment": 44,
+      "ms": 302
+    },
+    {
+      "sample": "Plan three days in Lisbon.",
+      "bytes": 26,
+      "kind": "d",
+      "fragment": 71,
+      "ms": 15
+    },
+    {
+      "sample": "﻿hello\r\n日本語 👩‍💻 العربية\n",
+      "bytes": 47,
+      "kind": "b",
+      "fragment": 93,
+      "ms": 5
+    },
+    {
+      "sample": "﻿hello\r\n日本語 👩‍💻 العربية\n",
+      "bytes": 47,
+      "kind": "t",
+      "fragment": 101,
+      "ms": 31
+    },
+    {
+      "sample": "﻿hello\r\n日本語 👩‍💻 العربية\n",
+      "bytes": 47,
+      "kind": "d",
+      "fragment": 103,
+      "ms": 3
+    },
+    {
+      "sample": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "bytes": 12000,
+      "kind": "b",
+      "fragment": 43,
+      "ms": 20
+    },
+    {
+      "sample": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "bytes": 12000,
+      "kind": "t",
+      "fragment": 51,
+      "ms": 808
+    },
+    {
+      "sample": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "bytes": 12000,
+      "kind": "d",
+      "fragment": 73,
+      "ms": 7
+    },
+    {
+      "sample": "function f(x) { return x + 1; ",
+      "bytes": 2560,
+      "kind": "b",
+      "fragment": 81,
+      "ms": 4
+    },
+    {
+      "sample": "function f(x) { return x + 1; ",
+      "bytes": 2560,
+      "kind": "t",
+      "fragment": 136,
+      "ms": 160
+    },
+    {
+      "sample": "function f(x) { return x + 1; ",
+      "bytes": 2560,
+      "kind": "d",
+      "fragment": 107,
+      "ms": 5
+    },
+    {
+      "sample": "An original prompt with accent",
+      "bytes": 56,
+      "kind": "b",
+      "fragment": 105,
+      "ms": 8
+    },
+    {
+      "sample": "An original prompt with accent",
+      "bytes": 56,
+      "kind": "t",
+      "fragment": 61,
+      "ms": 26
+    },
+    {
+      "sample": "An original prompt with accent",
+      "bytes": 56,
+      "kind": "d",
+      "fragment": 108,
+      "ms": 3
+    }
+  ]
+}

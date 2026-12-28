@@ -1,0 +1,42 @@
+[
+  {
+    "sample": "Plan three days in Lisbon.",
+    "bytes": 26,
+    "theoretical_lzma_alone_fragment": 92,
+    "lzma_ms": 203.38,
+    "theoretical_zstd_fragment": 72,
+    "zstd_ms": 1.54
+  },
+  {
+    "sample": "﻿hello\r\n日本語 👩‍💻 العربية\n",
+    "bytes": 47,
+    "theoretical_lzma_alone_fragment": 123,
+    "lzma_ms": 20.59,
+    "theoretical_zstd_fragment": 100,
+    "zstd_ms": 0.87
+  },
+  {
+    "sample": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "bytes": 12000,
+    "theoretical_lzma_alone_fragment": 113,
+    "lzma_ms": 25.96,
+    "theoretical_zstd_fragment": 49,
+    "zstd_ms": 0.98
+  },
+  {
+    "sample": "function f(x) { return x + 1; ",
+    "bytes": 2560,
+    "theoretical_lzma_alone_fragment": 123,
+    "lzma_ms": 17.39,
+    "theoretical_zstd_fragment": 93,
+    "zstd_ms": 1.65
+  },
+  {
+    "sample": "An original prompt with accent",
+    "bytes": 56,
+    "theoretical_lzma_alone_fragment": 128,
+    "lzma_ms": 24.82,
+    "theoretical_zstd_fragment": 112,
+    "zstd_ms": 1.31
+  }
+]

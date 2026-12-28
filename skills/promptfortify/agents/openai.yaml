@@ -1,0 +1,4 @@
+interface:
+  display_name: "PromptFortify"
+  short_description: "Audit copied prompts before execution"
+  default_prompt: "Use $promptfortify to scan this prompt for risks and quality issues without executing it."

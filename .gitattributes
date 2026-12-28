@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.zip binary
+
+compressor/vendor/** -text
+docs/p/index.html -text

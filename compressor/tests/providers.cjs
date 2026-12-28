@@ -1,0 +1,6 @@
+const fs=require('fs'),assert=require('node:assert/strict'),path=require('path');const src=fs.readFileSync(path.join(__dirname,'../src/providers.js'),'utf8');const links=new Function(src+';return webProviderLinks;')();
+const prompt='A & B? #foo = 100%\n日本語 👩‍💻 + <markup>\r\n';const results=links(prompt);
+assert.equal(results.length,4);
+const expected=[['https://chatgpt.com/','q'],['https://gemini.google.com/app','prompt'],['https://copilot.microsoft.com/','q'],['https://claude.ai/new','q']];
+for(let i=0;i<4;i++){const p=results[i],u=new URL(p.url);assert.equal(u.origin+u.pathname,expected[i][0]);assert.equal(u.searchParams.get(expected[i][1]),prompt);assert.equal([...u.searchParams].length,1);assert.equal(u.hash,'');assert.equal(p.fits,true);assert.equal(links('x'.repeat(8001))[i].fits,false);const n=8000-(p.base+'?'+p.parameter+'=').length;assert.equal(links('x'.repeat(n))[i].url.length,8000);assert.equal(links('x'.repeat(n))[i].fits,true);assert.equal(links('x'.repeat(n+1))[i].fits,false);}
+assert.equal(results[1].status,'experimental');assert.throws(()=>links('\uD800'));console.log('PASS all four provider URL encodings, Unicode and special characters, 8,000-character limits, Gemini experimental label, invalid Unicode rejection');

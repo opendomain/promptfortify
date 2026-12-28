@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="PromptFortify is an open source AI prompt auditing skill and browser tool. Check, compress, encrypt and share prompts locally, or download the skill for contextual review.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>PromptFortify — Review prompts before you run them</title>
+<link rel="canonical" href="https://promptfortify.com/">
+<link rel="stylesheet" href="assets/style.css">
+<script type="module" src="assets/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#tools">Skip to tools</a>
+<header class="nav wrap">
+  <a class="brand" href="#"><span class="mark" aria-hidden="true"><span></span></span>Prompt<span class="accent">Fortify</span></a>
+  <nav aria-label="Main navigation"><a href="p/">Web tool</a><a href="#skill">AI skill</a><a href="#scanner">Quick scan</a><a href="#about">How it works</a></nav>
+  <a class="button outline small" href="https://github.com/opendomain/promptfortify">GitHub ↗</a>
+</header>
+<main>
+  <section class="hero wrap" id="tools" aria-labelledby="hero-title">
+    <div class="hero-copy"><div class="eyebrow"><span class="dot"></span> OPEN SOURCE · MIT LICENSE</div>
+      <h1 id="hero-title">Fortify before<br>you <span class="accent">execute.</span></h1>
+      <p class="lead">Review AI prompts before you use them. Choose the browser tool for local prompt checking and sharing, or the portable skill for deeper, context-aware review.</p>
+    </div>
+    <div class="choice-grid">
+      <article class="choice-card web-choice">
+        <div class="choice-icon" aria-hidden="true"><span>⌗</span></div>
+        <h2>Check &amp; compress a prompt</h2>
+        <p>Paste any prompt, inspect suspicious content, and create a short shareable link. Everything is processed in the browser.</p>
+        <ul class="choice-list"><li>Local security screening</li><li>Lossless compression + optional password encryption</li><li>Open the decoded prompt in your preferred AI service</li></ul>
+        <div class="actions"><a class="button primary" href="p/">Open web tool <span aria-hidden="true">→</span></a></div>
+      </article>
+      <article class="choice-card skill-choice">
+        <div class="choice-icon skill-icon" aria-hidden="true"><span>↓</span></div>
+        <h2>Download the AI skill</h2>
+        <p>Install PromptFortify in supported AI environments for contextual security review, cleanup, researched options and approved execution.</p>
+        <ul class="choice-list"><li>Five modes: SCAN, CLEAN, OPTIONS, RUN, FORTIFY</li><li>Scan prompts, ZIPs, folders and multiple files</li><li>Portable skill bundle for ChatGPT, Codex and Claude</li></ul>
+        <div class="actions"><a class="button primary" href="downloads/promptfortify-skill.zip" download>Download skill ZIP <span aria-hidden="true">↓</span></a><a class="button outline" href="#skill">Learn more</a></div>
+      </article>
+    </div>
+  </section>
+  <section class="trust wrap" aria-label="Privacy and compatibility"><span><b>100% local</b> Browser scanning</span><span><b>No API keys</b> No account required</span><span><b>Hybrid review</b> AI skill + static checks</span></section>
+  <section id="scanner" class="section wrap">
+    <div class="section-title"><div><p class="eyebrow">QUICK SCAN</p><h2>Check without compressing</h2></div><p>For a quick check and JSON report. To compress, encrypt or create a shareable URL, <a class="inline-link" href="p/">open the web tool</a>.</p></div>
+    <div class="workspace">
+      <div class="pane input-pane">
+        <div class="pane-heading"><label for="prompt">Prompt input</label><span id="char-count" class="muted">0 / 100,000</span></div>
+        <textarea id="prompt" maxlength="100000" placeholder="Paste the prompt you want to examine…" spellcheck="false" autocapitalize="off"></textarea>
+        <div class="examples"><span class="muted">Try an example:</span><button id="safe-sample" class="text-btn">Normal prompt</button><button id="risky-sample" class="text-btn">Suspicious prompt</button></div>
+        <div class="pane-actions"><button id="scan" class="button primary" disabled>Scan prompt →</button><button id="clear" class="button outline">Clear</button></div>
+      </div>
+      <div class="pane report-pane">
+        <div class="pane-heading"><span>Scan results</span><button id="download-report" class="text-btn" disabled>Export JSON ↓</button></div>
+        <div id="status" class="status" role="status" aria-live="polite">Ready to scan</div>
+        <div class="counters"><div><span>High</span><strong id="count-high" class="high-text">—</strong></div><div><span>Medium</span><strong id="count-medium" class="medium-text">—</strong></div><div><span>Low</span><strong id="count-low" class="low-text">—</strong></div></div>
+        <div id="report" class="report" aria-live="polite"><p class="empty">Paste a prompt and run a scan to see flagged patterns and their locations.</p></div>
+        <p class="report-note">Pattern matches are indicators, not proof of malicious intent. Review them in context.</p>
+      </div>
+    </div>
+  </section>
+  <section id="skill" class="section wrap skill-section">
+    <div class="section-title"><div><p class="eyebrow">AI AGENT SKILL</p><h2>Go beyond pattern matching.</h2></div><p>Install the portable ChatGPT, Codex and Claude skill for contextual analysis, cleanup, research and controlled execution.</p></div>
+    <div class="mode-grid">
+      <article><span class="mode">SCAN</span><h3>Audit the prompt</h3><p>Review security, clarity, conflicts, permissions and expected side effects.</p></article>
+      <article><span class="mode">CLEAN</span><h3>Remove risky content</h3><p>Propose a revised prompt while preserving its intended legitimate task.</p></article>
+      <article><span class="mode">OPTIONS</span><h3>Choose better parameters</h3><p>Research meaningful choices, recommend defaults and generate acceptance criteria.</p></article>
+      
+      <article><span class="mode">RUN</span><h3>Review, then approve</h3><p>Require separate approval, execute within scope and verify against acceptance criteria.</p></article>
+      <article><span class="mode">FORTIFY</span><h3>Use the full workflow</h3><p>SCAN → conditional CLEAN → OPTIONS → approved RUN with verification.</p></article>
+    </div>
+    <div class="install"><div><h3>Get the skill</h3><p>Download the bundle or clone the repository. See the installation guide for platform-specific setup.</p><div class="actions"><a class="button primary" href="downloads/promptfortify-skill.zip" download>Download skill ZIP</a><a class="button outline" href="https://github.com/opendomain/promptfortify#installation">Installation guide ↗</a></div></div>
+    <div class="command"><div class="pane-heading"><span>Terminal</span><button id="copy-command" class="text-btn">Copy command</button></div><code id="install-command">git clone https://github.com/opendomain/promptfortify.git</code></div></div>
+  </section>
+  <section id="about" class="section wrap about"><div><p class="eyebrow">KNOW THE LIMITS</p><h2>Security starts with review.</h2><p>PromptFortify flags common warning patterns, not every possible attack. Unencrypted links are readable by their recipients; forwarding a prompt to an AI service can expose it to that service. A clean report does not guarantee safety. Some legitimate development prompts will trigger findings.</p></div><div class="about-list"><h3>What the scanner checks</h3><ul><li>Instruction overrides and hidden controls</li><li>Credential requests and sensitive paths</li><li>Downloaded code, destructive commands and installation</li><li>External links, transfers and encoded payloads</li></ul><p>The downloadable Python scanner also handles ZIP archives, folders, multiple files and Python syntax checks; skipped content is reported. The quick scanner supports pasted text. The compressor also supports text-file import and decoded link inspection.</p><p>Use least privilege and an isolated environment for execution. The scanner does not create a sandbox.</p></div></section>
+</main>
+<footer class="wrap footer"><a class="brand" href="#">Prompt<span class="accent">Fortify</span></a><span>MIT licensed · © 2026 opendomain</span><a href="https://github.com/opendomain/promptfortify">Source code ↗</a></footer>
+<noscript><p class="noscript">JavaScript is required for browser scanning. The downloadable Python scanner is available without it.</p></noscript>
+</body>
+</html>
