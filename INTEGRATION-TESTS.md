@@ -6,7 +6,7 @@
 - Link Compressor v0.2.1, including the existing frozen codec/dictionaries, source, provider adapters and format documentation.
 - Updated compressor master prompt v2.2, with a unified-site integration addendum.
 
-The five-mode skill's files and downloadable ZIP remain byte-for-byte unchanged from the input project. All legacy and modern format code/data and encryption framing remain unchanged. The site now ships one generated compressor at `docs/p/index.html`, using the same canonical rule pack as the homepage plus the compressor's earlier Guard. Generated files rebuild with `python tools/build.py`.
+The five-mode skill's files and downloadable ZIP remain byte-for-byte unchanged from the input project. All legacy and modern format code/data and encryption framing remain unchanged. The site now ships one generated compressor at `p/index.html`, using the same canonical rule pack as the homepage plus the compressor's earlier Guard. Generated files rebuild with `python tools/build.py`.
 
 ## Local results (2026-12-27)
 
@@ -19,7 +19,7 @@ The five-mode skill's files and downloadable ZIP remain byte-for-byte unchanged 
 | Integrity, encryption and bomb-limit suite | PASS |
 | Four provider URL encoding and length test suite | PASS |
 | Generated skill ZIP matches original byte-for-byte | PASS |
-| Site routes, relative navigation, CNAME and .nojekyll | PASS |
+| Site routes, relative navigation, CNAME and publish exclusions | PASS |
 | Local HTTP requests for homepage, compressor, skill download and JS | PASS |
 | Shared rule pack embedded in self-contained compressor | PASS |
 | Reproducible generated artifacts check | PASS |

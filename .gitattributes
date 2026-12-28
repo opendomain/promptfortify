@@ -2,4 +2,4 @@
 *.zip binary
 
 compressor/vendor/** -text
-docs/p/index.html -text
+p/index.html -text

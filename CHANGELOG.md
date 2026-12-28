@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Moved the website from `docs/` to the repository root, where GitHub Pages publishes from, so promptfortify.com serves the homepage instead of the README.
+- Added `_config.yml` to keep source, tests and repository docs off the website.
+- Homepage choices now read "Use the prompt compressor" and "Install the AI skill", with a direct link to the install guide.
+- Fixed the generated-artifact check on Windows: stable ZIP entry order, and ZIP contents compared instead of compressed bytes.
+
 ## 0.3.0 — unified project (2026-12-27)
 
 - Integrated Link Compressor v0.2.1 at `docs/p/index.html`; retained the five-mode portable v0.2.0 skill and all existing formats.

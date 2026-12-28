@@ -4,14 +4,14 @@
 
 PromptFortify combines the portable MIT-licensed prompt auditing skill, local browser scanner and self-contained PromptFortify Link Compressor. It is intended for developers and anyone copying prompts from shared collections, websites, or other AI systems.
 
-Website (after deployment): [PromptFortify.com](https://promptfortify.com/).
+Website: [PromptFortify.com](https://promptfortify.com/).
 
 ## What is included?
 
 - A portable AI agent skill in [skills/promptfortify](skills/promptfortify).
 - Python CLI scanners for UTF-8 text, folders, ZIP archives and multiple files, including bounded decoded-content inspection.
 - A static GitHub Pages homepage with two prominent options: download the skill or open the web tool.
-- The integrated web tool (`docs/p/index.html`) checks, compresses, optionally password-encrypts and shares prompts, opens existing prompt links, and forwards authorized plaintext to Claude, ChatGPT, Gemini or Copilot.
+- The integrated web tool (`p/index.html`) checks, compresses, optionally password-encrypts and shares prompts, opens existing prompt links, and forwards authorized plaintext to Claude, ChatGPT, Gemini or Copilot.
 - The original quick browser scanner and JSON report export remain available on the homepage.
 - Five agent skill modes: SCAN, CLEAN, OPTIONS, RUN, FORTIFY.
 - Automated Python and JavaScript tests and continuous integration.
@@ -22,7 +22,7 @@ Both web scanners only implement static checks. They share the skill rule pack, 
 
 ### ChatGPT
 
-Download the skill bundle from the website (or [the checked-in bundle](docs/downloads/promptfortify-skill.zip)). In a ChatGPT environment supporting personal Skills, open the Skills directory and use its create/import feature if available. Otherwise provide the skill files to an agent that supports Skills. Invoke it by name, for example:
+Download the skill bundle from the website (or [the checked-in bundle](downloads/promptfortify-skill.zip)). In a ChatGPT environment supporting personal Skills, open the Skills directory and use its create/import feature if available. Otherwise provide the skill files to an agent that supports Skills. Invoke it by name, for example:
 
 ```text
 @promptfortify SCAN
@@ -79,10 +79,10 @@ The website has no build framework or npm dependencies. Python and JavaScript sh
 
 ```bash
 python tools/build.py
-python -m http.server 8000 --directory docs
+python -m http.server 8000
 ```
 
-Open http://localhost:8000. The build generates `docs/assets/rules.js`, `docs/downloads/promptfortify-skill.zip`, and the self-contained `docs/p/index.html`. Commit all three generated files whenever source or rules change. The compressor embeds the generated canonical rule pack, so it remains usable without external runtime dependencies. No npm install is needed. Use Node 24+ for compressor tests and Python 3.12 for the combined build/CI.
+Open http://localhost:8000. The build generates `assets/rules.js`, `downloads/promptfortify-skill.zip`, and the self-contained `p/index.html`. Commit all three generated files whenever source or rules change. The compressor embeds the generated canonical rule pack, so it remains usable without external runtime dependencies. No npm install is needed. Use Node 24+ for compressor tests and Python 3.12 for the combined build/CI.
 
 ```bash
 python -m unittest discover -s skills/promptfortify/scripts -v
@@ -93,7 +93,7 @@ python tools/build.py --check
 
 ## Deployment
 
-See [DEPLOYMENT.md](DEPLOYMENT.md) for the GitHub Pages setup and Cloudflare DNS steps. The intended repository is `opendomain/promptfortify`, and the Pages publishing source is `main:/docs`. The prebuilt `/docs` directory includes `.nojekyll` and `CNAME`; no build framework, server or separate compressor deployment is required. Use the relative `p/` path, which also works on GitHub project-site URLs.
+See [DEPLOYMENT.md](DEPLOYMENT.md) for the GitHub Pages setup and Cloudflare DNS steps. The intended repository is `opendomain/promptfortify`, and the Pages publishing source is `main:/` (the repository root). `CNAME` sets the domain, and `_config.yml` keeps source, tests and repository docs off the website; no build framework, server or separate compressor deployment is required. Use the relative `p/` path, which also works on GitHub project-site URLs.
 
 | Route | Purpose |
 |---|---|

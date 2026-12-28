@@ -1,0 +1,11 @@
+# GitHub Pages publishes this repository from main:/ (root).
+# Only the website is served; source, tests and repository docs are excluded here.
+title: PromptFortify
+exclude:
+  - compressor
+  - skills
+  - tests
+  - tools
+  - "*.md"
+  - LICENSE
+  - package.json

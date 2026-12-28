@@ -1,6 +1,6 @@
 from pathlib import Path
 import argparse,json,base64,hashlib
-r=Path(__file__).resolve().parent; v=r/'vendor';src=r/'src'; site=r.parent/'docs'
+r=Path(__file__).resolve().parent; v=r/'vendor';src=r/'src'; site=r.parent
 parser=argparse.ArgumentParser(description='Build the single-file PromptFortify compressor.')
 parser.add_argument('--output',type=Path,default=site/'p/index.html')
 parser.add_argument('--rules',type=Path,default=site/'assets/rules.js')

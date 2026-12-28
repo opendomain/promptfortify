@@ -5,15 +5,15 @@ Repository: **https://github.com/opendomain/promptfortify**
 
 ## 0. Preview the combined site
 
-This package contains the complete repository and prebuilt `docs/` publish directory, including the homepage, skill ZIP, quick scanner, and `/p/` compressor. No duplicate Pages site or separate domain is needed. Before pushing:
+The website is served from the repository root: `index.html`, `p/`, `assets/`, `downloads/` and `robots.txt`, including the homepage, skill ZIP, quick scanner, and `/p/` compressor. No duplicate Pages site or separate domain is needed. Before pushing:
 
 ```bash
 python tools/build.py --check
 python tools/test_site.py
-python -m http.server 8000 --directory docs
+python -m http.server 8000
 ```
 
-Open `http://localhost:8000/` and `http://localhost:8000/p/`. Test both homepage options, direct skill download, normal/flagged prompts, acknowledgment, encrypted share-link round-trip and provider controls. Review `INTEGRATION-TESTS.md` and third-party notices before publishing. If editing source, regenerate all artifacts with `python tools/build.py`. Keep `docs/CNAME` and `docs/.nojekyll` in the publish directory. Do not serve the source/baseline files from the repo root as the Pages site.
+Open `http://localhost:8000/` and `http://localhost:8000/p/`. Test both homepage options, direct skill download, normal/flagged prompts, acknowledgment, encrypted share-link round-trip and provider controls. Review `INTEGRATION-TESTS.md` and third-party notices before publishing. If editing source, regenerate all artifacts with `python tools/build.py`. Keep `CNAME` and `_config.yml` in the repository root. `_config.yml` excludes the source and baseline files from the published site, so do not add `.nojekyll`, which would disable it. List any new non-website folder there.
 
 ## 1. Create and push the repository
 
@@ -38,9 +38,9 @@ git push -u origin main
 
 ## 2. Enable GitHub Pages and verify ownership
 
-1. In repository **Settings → Pages**, set Source to **Deploy from a branch**, select `main` and `/docs`, and Save.
+1. In repository **Settings → Pages**, set Source to **Deploy from a branch**, select `main` and `/ (root)`, and Save.
 2. In account or organization settings, find **Pages** and verify `promptfortify.com` by adding the exact TXT challenge record given by GitHub to Cloudflare DNS. Keep the verification record after validation.
-3. In repository **Settings → Pages**, set the Custom domain to `promptfortify.com`. The project includes `docs/CNAME` with this domain. Inspect the result; GitHub may update the file when the custom domain is saved.
+3. In repository **Settings → Pages**, set the Custom domain to `promptfortify.com`. The project includes `CNAME` with this domain. Inspect the result; GitHub may update the file when the custom domain is saved.
 
 Verify domain ownership before pointing public DNS at the Pages infrastructure. Do not add wildcard DNS records.
 
@@ -63,7 +63,7 @@ Use DNS-only (gray cloud) for the web records initially so GitHub can validate t
 
 ## 4. Confirm deployment
 
-After DNS propagation, wait for the GitHub Pages custom-domain check and TLS certificate, and enable **Enforce HTTPS** when available.
+After DNS propagation, wait for the GitHub Pages custom-domain check and TLS certificate, and enable **Enforce HTTPS** when available. This matters for the compressor: browsers only allow the Web Crypto functions it needs on HTTPS pages.
 
 On Windows PowerShell:
 

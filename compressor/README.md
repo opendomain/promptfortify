@@ -1,17 +1,17 @@
 # PromptFortify Link Compressor — integration-ready v0.2.1
 
-Build from the original supplied HTML with frozen token codec and embedded dependencies. Production destination: https://promptfortify.com/p/ (not published by this project).
+Build from the original supplied HTML with frozen token codec and embedded dependencies. Production destination: https://promptfortify.com/p/ (published from this repository by GitHub Pages).
 
 ## Start
 
-- Open `../docs/p/index.html` in a modern browser, or serve it via HTTPS/localhost. The same file is the standalone distribution. Secure-context Web Crypto is required for all new links; clipboard access and desktop deep links are browser/OS dependent.
+- Open `../p/index.html` in a modern browser, or serve it via HTTPS/localhost. The same file is the standalone distribution. Secure-context Web Crypto is required for all new links; clipboard access and desktop deep links are browser/OS dependent.
 - Enter or import a prompt. Review detected problems individually. Set the advisory link-length limit and optionally enter and confirm a strong password. Copy the resulting link or payload, or load the result in the current page. Opened links can be copied, exported, or loaded into the editor only after scanning and acknowledgment. Import preserves byte-exact UTF-8 line endings/BOM until edited; textarea editing follows browser newline normalization.
 - To build from the unified repository root, run `python3 tools/build.py`; alternatively run `python3 compressor/build.py` to rebuild only the compressor using the existing shared rules. No dependency downloads are needed; the build verifies every extracted vendor hash. `extract.py` documents and reproduces extraction from the original attachment; do not run it to overwrite existing hashes unless intentionally auditing a baseline change. There is no build-time network dependency.
-- Run `node tests/codecs.cjs` and `node tests/integrity.cjs`, and `node tests/providers.cjs` (Node 24 tested; browser-independent WebAssembly and Web Crypto checks). `python3 tests/smoke.py` uses Playwright and an installed Chromium binary (optionally set `CHROMIUM_PATH`); this is an unexecuted browser acceptance suite pending a functional browser. For browser use, test from HTTPS or localhost and file:// separately.
+- Run `node tests/codecs.cjs` and `node tests/integrity.cjs`, and `node tests/providers.cjs` (Node 24 tested; browser-independent WebAssembly and Web Crypto checks). `python3 tests/smoke.py` uses Playwright and an installed Chromium binary (optionally set `CHROMIUM_PATH`, and `COMPRESSOR_URL` to test a deployed page). For browser use, test from HTTPS or localhost and file:// separately.
 
 ## Deploy manually, after review
 
-The combined repository publishes `docs/`; `docs/p/index.html` serves `/p/`. Retain the homepage and download bundle alongside it. For GitHub Pages, publish a directory containing `p/index.html`; do not publish the entire source tree or baseline attachment. Do not replace existing project files without reviewing their integration. For hosts allowing headers, adapt `docs/hosting-headers.txt`. GitHub Pages does not offer arbitrary response header configuration via this file; its meta CSP covers runtime restrictions but not frame-ancestors. This package does not connect or publish to GitHub or Cloudflare.
+The combined repository publishes its root; `p/index.html` serves `/p/`. Retain the homepage and download bundle alongside it. For GitHub Pages, publish a directory containing `p/index.html`; do not publish the entire source tree or baseline attachment (the root `_config.yml` excludes them). Do not replace existing project files without reviewing their integration. For hosts allowing headers, adapt `docs/hosting-headers.txt`. GitHub Pages does not offer arbitrary response header configuration via this file; its meta CSP covers runtime restrictions but not frame-ancestors. This package does not connect or publish to GitHub or Cloudflare.
 
 ## Features
 
