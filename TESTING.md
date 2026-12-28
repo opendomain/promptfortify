@@ -29,7 +29,7 @@ Name one or more cases to run only those, for example `python compressor/tests/s
 
 ## What the browser tests cover
 
-- **Compressor:** light theme and 8,000-character link length by default, one prompt box, editing opened prompts, locking and unlocking of buttons, password rules, protected links and older links, exact round trips, inert markup, over-long prompts, damaged links, reloads, everyday prompts and attacks. They also fail on page errors and network requests.
+- **Compressor:** light theme and 8,000-character link length by default, AI-service buttons for short and long prompts, one prompt box, editing opened prompts, locking and unlocking of buttons, password rules, protected links and older links, exact round trips, inert markup, over-long prompts, damaged links, reloads, everyday prompts and attacks. They also fail on page errors and network requests.
 - **Website:** both choices, the menu and page width on a desktop and a phone-size screen, copy buttons, and the licenses, privacy and "page not found" pages.
 
 ## Detection samples

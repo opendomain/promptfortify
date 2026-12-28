@@ -15,7 +15,7 @@ From the repository root, run `python tools/build.py`. It checks the fingerprint
 - **Shortest link wins.** Three compressors (`b2`, `t2`, `d1`) run in parallel for up to 5 seconds. Older `b1` and `t1` links still open but are never created. See [LINK-FORMAT.md](docs/LINK-FORMAT.md).
 - **Optional password.** AES-256-GCM with a key from PBKDF2 (600,000 rounds). New links need at least 8 characters. A lost password cannot be recovered.
 - **Limits.** Prompts over 50,000 characters cannot be checked, so they stay locked. Links that decode to more than 5 MB are rejected. The 8,000-character link length is only a warning, and the page lets you change it.
-- **AI services.** ChatGPT, Claude and Copilot receive the prompt in the web address. Gemini support is experimental, so the prompt is also copied to the clipboard. A service may ignore the text or submit it right away.
+- **AI services.** ChatGPT, Claude and Copilot receive the prompt in the web address. Gemini support is experimental, so the prompt is also copied to the clipboard. A service may ignore the text or submit it right away. Addresses can be up to 16,000 characters (8,000 for Copilot, which rejects longer ones); past that, the button copies the prompt and opens the service instead.
 
 ## Layout
 

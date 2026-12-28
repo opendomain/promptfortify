@@ -35,7 +35,7 @@ function releasePrompt(s){
     a.addEventListener('click',e=>{if(!live()){e.preventDefault();return}if(p.status==='experimental')copy(s,'lineinfo')});
     b.append(a);
   }
-  if(s.length<=14000&&('claude://claude.ai/new?q='+q).length<=32000)button('Claude desktop · prefill',()=>{location.href='claude://claude.ai/new?q='+q});
+  if(s.length<=PROMPT_LIMIT&&('claude://claude.ai/new?q='+q).length<=32000)button('Claude desktop · prefill',()=>{location.href='claude://claude.ai/new?q='+q});
 }
 // Applies to new links only: links made earlier with a shorter password still open.
 const MIN_PASSWORD=8, passwordLength=()=>[...$('password').value].length;

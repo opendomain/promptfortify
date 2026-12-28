@@ -58,6 +58,11 @@ def defaults(page):
         prompt(page).fill(words[:size]); expect(page.locator('#copy')).to_be_enabled(timeout=SLOW)
         total = int(page.locator('#total').inner_text().replace(',', '')); assert low <= total <= high, (size, total)
         expect(page.locator('#status')).to_contain_text('over the advisory limit' if total > 8000 else f'{8000 - total:,} characters available')
+        # An 8,000-character prompt opens directly, except in Copilot; a 16,000-character one is copied instead.
+        direct = 3 if size == 8000 else 0; expect(page.locator('#providerbuttons a')).to_have_count(direct)
+        expect(page.locator('#providerbuttons button').filter(has_text='URL too long')).to_have_count(4 - direct)
+    page.evaluate("window.open=u=>{window.opened=u};navigator.clipboard.writeText=async s=>{window.copied=s}")
+    page.locator('#providerbuttons button').filter(has_text='Copilot').click(); assert page.evaluate('[opened,copied]') == ['https://copilot.microsoft.com/', words[:16000]]
     page.locator('#limit').fill(''); expect(page.locator('#status')).to_contain_text(f'{total - 8000:,} over')  # an empty limit means the default
     reopen(page); expect(prompt(page)).to_have_value(words[:16000], timeout=SLOW); expect(page.locator('#copyplain')).to_be_enabled(timeout=SLOW)
 

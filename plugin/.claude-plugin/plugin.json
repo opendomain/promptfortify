@@ -1,6 +1,6 @@
 {
   "name": "promptfortify",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "Review AI prompts, scripts and skills for risky instructions before you run them.",
   "author": {
     "name": "opendomain",

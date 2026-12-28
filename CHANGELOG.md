@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.3 — 2026-12-28
+
+- Compressor: the ChatGPT, Gemini and Claude buttons now open longer prompts directly. The address can be up to 16,000 characters, up from 8,000, which fits nearly every 8,000-character prompt in English.
+- Copilot stays at 8,000 because it rejects longer addresses. Its button copies longer prompts and opens Copilot, so they can be pasted.
+- The skill is unchanged.
+
 ## 0.5.2 — 2026-12-28
 
 - Compressor: links can now be up to 8,000 characters long before the length warning appears, up from 4,000. It is still only a warning, and you can change the number on the page.
