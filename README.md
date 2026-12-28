@@ -1,116 +1,78 @@
-# PromptFortify v0.3.0 — unified GitHub Pages project
+# PromptFortify
 
-**Review AI prompts before you run them.**
+**Review AI prompts before you run them.** Website: [promptfortify.com](https://promptfortify.com/)
 
-PromptFortify combines the portable MIT-licensed prompt auditing skill, local browser scanner and self-contained PromptFortify Link Compressor. It is intended for developers and anyone copying prompts from shared collections, websites, or other AI systems.
+- **[Prompt compressor](https://promptfortify.com/p/):** checks a prompt in your browser, compresses it into a short link, optionally with a password, and opens it in ChatGPT, Claude, Gemini or Copilot.
+- **[AI skill](skills/promptfortify):** a deeper review inside the AI tool you already use, with five modes: SCAN, CLEAN, OPTIONS, RUN and FORTIFY.
 
-Website: [PromptFortify.com](https://promptfortify.com/).
+Both look for common warning patterns. A clean result does not prove a prompt is safe.
 
-## What is included?
+## Install the skill
 
-- A portable AI agent skill in [skills/promptfortify](skills/promptfortify).
-- Python CLI scanners for UTF-8 text, folders, ZIP archives and multiple files, including bounded decoded-content inspection.
-- A static GitHub Pages homepage with two prominent options: download the skill or open the web tool.
-- The integrated web tool (`p/index.html`) checks, compresses, optionally password-encrypts and shares prompts, opens existing prompt links, and forwards authorized plaintext to Claude, ChatGPT, Gemini or Copilot.
-- The original quick browser scanner and JSON report export remain available on the homepage.
-- Five agent skill modes: SCAN, CLEAN, OPTIONS, RUN, FORTIFY.
-- Automated Python and JavaScript tests and continuous integration.
+Download [promptfortify-skill.zip](https://promptfortify.com/downloads/promptfortify-skill.zip), then:
 
-Both web scanners only implement static checks. They share the skill rule pack, while the compressor also uses its existing additional detectors and acknowledgment gates; their findings and input limits may differ. It does not invoke an AI model, clean or research prompts, execute prompts, validate remote URLs, or sandbox code. The agent skill adds contextual interpretation and a separate approval step for execution. Neither scanner guarantees security.
+| Tool | Steps | Start it with |
+|---|---|---|
+| Claude app | **Plugins → Add → Upload plugin**, or **Customize → Skills → + → Create skill → Upload a skill** | `FORTIFY this prompt` |
+| ChatGPT | **Skills → Add → Upload from your computer** (not on every plan) | `@promptfortify` |
+| Claude Code | Unzip into `~/.claude/skills/`, or `.claude/skills/` in one project | `/promptfortify` |
+| Codex | Unzip into `~/.agents/skills/`, or `.agents/skills/` in one project | `$promptfortify` |
 
-## Installation
+The ZIP already contains a `promptfortify` folder, so unzip it straight into the skills folder. Ready-made commands for Claude Code and Codex are [on the website](https://promptfortify.com/#install). Start a new session afterwards.
 
-### ChatGPT
+| Mode | What it does |
+|---|---|
+| SCAN | Reviews a prompt, script, ZIP or folder without running it |
+| CLEAN | Proposes a safer version and scans it again |
+| OPTIONS | Asks about the choices that matter and writes acceptance criteria |
+| RUN | Runs the exact version you approve, then checks the result |
+| FORTIFY | All of the above, in order |
 
-Download the skill bundle from the website (or [the checked-in bundle](downloads/promptfortify-skill.zip)). In a ChatGPT environment supporting personal Skills, open the Skills directory and use its create/import feature if available. Otherwise provide the skill files to an agent that supports Skills. Invoke it by name, for example:
+## Use the scanner from the command line
 
-```text
-@promptfortify SCAN
-[Paste candidate prompt here]
-```
-
-Availability and import UI depend on your ChatGPT product and workspace.
-
-### Codex
-
-Clone this repository and copy the **entire** skill folder into your project's `.agents/skills/promptfortify/` or your personal `~/.agents/skills/promptfortify/`. Start a new agent session if needed. Invoke `$promptfortify` or ask Codex to use PromptFortify explicitly.
-
-### Claude and Claude Code
-
-Copy the entire folder to `.claude/skills/promptfortify/` in a project or `~/.claude/skills/promptfortify/` for personal use. Invoke `/promptfortify`. The skill is portable, but the exact invocation and tool permissions depend on the agent environment.
-
-For Claude chat, upload the complete skill ZIP using the supported Skills interface when available. Automatic natural-language activation depends on host support.
-
-See the [Codex skills installation conventions](https://developers.openai.com/api/reference/cli) and [Claude Code skills docs](https://code.claude.com/docs/en/skills).
-
-### Python CLI (no third-party packages)
-
-Requires Python 3.10 or later; on Windows use `py -3` or `python`.
+The skill's scanner also works by itself. It needs Python 3.10 or later and nothing else.
 
 ```bash
-git clone https://github.com/opendomain/promptfortify.git
-cd promptfortify
-python skills/promptfortify/scripts/scan_prompt.py --file candidate.txt
-```
-
-Output is a JSON object with SHA-256, metrics and finding locations. It does not echo matched text, execute commands or call external services. Use `--fail-on high` in CI to exit 1 on high findings; exit 2 denotes an invalid input or a truncated report. The Python scanner accepts at most 2,000,000 UTF-8 bytes.
-
-For pasted text, save it in a plain-text file first rather than interpolating untrusted text into shell commands.
-
-## Workflow
-
-- **SCAN:** inspect security, clarity, encoded content and file relationships without executing.
-- **CLEAN:** propose and re-scan safer revisions, preserving the legitimate goal.
-- **OPTIONS:** research relevant public sources when useful, ask 3–10 meaningful questions, and derive measurable acceptance criteria.
-- **RUN:** approve the exact version and scope separately, execute only approved work, and verify with PASS / FAIL / NOT TESTED evidence.
-- **FORTIFY:** orchestrate SCAN → optional CLEAN → OPTIONS → RUN. Say `FORTIFY this script` to activate automatically on hosts that support skill discovery.
-
-### Bundle scanning
-
-```bash
+python skills/promptfortify/scripts/scan_prompt.py --file prompt.txt
 python skills/promptfortify/scripts/scan_bundle.py candidate.zip ./folder prompt.txt --fail-on high
 ```
 
-The local CLI reads UTF-8 entries without extraction, limits ZIP size, compression ratio, file count and bytes, skips symlinks/encrypted/nested/unsupported entries, and reports incomplete scans (exit 2). Some generated and metadata directories are deliberately excluded. It inspects bounded one-pass Base64, hex, percent, HTML entity and Unicode escape representations, Unicode normalization and Python AST calls. It does not establish safety, inspect arbitrary binary formats, or resolve dependencies. The browser shares heuristic regex rules and bounded decoding but does not implement ZIP or Python AST inspection.
+Results are JSON with the kind and position of each finding, never the matched text. Nothing is executed, extracted or sent anywhere.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Finished, with nothing at or above the `--fail-on` level |
+| 1 | Something at or above the `--fail-on` level was found |
+| 2 | Invalid input, or part of it could not be checked |
+
+Folder scans leave out `.git`, `node_modules`, `__pycache__` and media files, and list them under `excluded`. Add `--strict` to exit with 2 when anything was left out.
+
+## Privacy
+
+The website processes prompts in your browser and never uploads or stores them. A link contains the whole prompt, so anyone who has an unprotected link can read it. Opening a prompt in an AI service sends it to that service, which may submit it right away. Do not put real passwords or keys in prompts.
 
 ## Development
 
-The website has no build framework or npm dependencies. Python and JavaScript share the same regex definitions, but their regex engines and Unicode/index handling differ. The homepage quick scanner has a 100,000 UTF-16-code-unit input limit. The compressor inspections retain the stricter 50,000-unit limit and fail closed on incomplete review (decoded byte cap: 5 MB). Neither scanner is a substitute for contextual review.
+You need Python 3.12 and Node 24. There is nothing to install for the build.
 
 ```bash
-python tools/build.py
-python -m http.server 8000
+python tools/build.py                                          # regenerate the built files
+npm test                                                       # JavaScript tests
+python -m unittest discover -s skills/promptfortify/scripts    # skill scanner tests
+python -m unittest discover -s tests                           # shared samples and install commands
+python tools/test_site.py                                      # links, publishing rules, versions
+python -m http.server 8000                                     # preview at http://localhost:8000
 ```
 
-Open http://localhost:8000. The build generates `assets/rules.js`, `downloads/promptfortify-skill.zip`, and the self-contained `p/index.html`. Commit all three generated files whenever source or rules change. The compressor embeds the generated canonical rule pack, so it remains usable without external runtime dependencies. No npm install is needed. Use Node 24+ for compressor tests and Python 3.12 for the combined build/CI.
-
-```bash
-python -m unittest discover -s skills/promptfortify/scripts -v
-npm test
-python tools/test_site.py
-python tools/build.py --check
-```
-
-## Deployment
-
-See [DEPLOYMENT.md](DEPLOYMENT.md) for the GitHub Pages setup and Cloudflare DNS steps. The intended repository is `opendomain/promptfortify`, and the Pages publishing source is `main:/` (the repository root). `CNAME` sets the domain, and `_config.yml` keeps source, tests and repository docs off the website; no build framework, server or separate compressor deployment is required. Use the relative `p/` path, which also works on GitHub project-site URLs.
-
-| Route | Purpose |
+| Path | Contents |
 |---|---|
-| `https://promptfortify.com/` | Main page: skill, web compressor and quick scan |
-| `https://promptfortify.com/p/` | Prompt Link Compressor with the shared rule pack |
-| `https://promptfortify.com/downloads/promptfortify-skill.zip` | Download the unchanged v0.2.0 skill bundle |
+| `index.html`, `404.html`, `assets/` | Website pages |
+| `skills/promptfortify/` | The skill. Its `scan_prompt.py` holds the detection rules that the browser also uses |
+| `compressor/` | Compressor source, frozen third-party code and license texts |
+| `p/index.html`, `licenses/index.html`, `downloads/`, `compressor/src/rules.mjs` | Built by `tools/build.py`. Commit them, but never edit them by hand |
 
-The generated compressor uses the existing b1/t1 legacy decoders and b2/t2/d1/e1 formats; the integration does not change the wire formats. See `compressor/docs/MASTER-PROMPT.md`, `LINK-FORMAT.md`, `SECURITY.md`, and `THIRD-PARTY-NOTICES.md` for specifications and vendor provenance. Web provider formats are provisional; Gemini has a clipboard fallback. See `INTEGRATION-TESTS.md` for verified and unverified checks before release.
-
-## Security and privacy
-
-The site processes prompts locally and does not persist them or execute them. Explicit user-initiated share and provider forwarding can disclose prompt content (including in provider URLs); provider behavior may include submitting the prompt after navigation. Unencrypted fragment links are readable by recipients. The website itself does not upload input during scanning or compression. The input is processed in memory. JSON export by design contains locations and categories, not the source prompt. The static site is publicly hosted; ordinary web access metadata may be logged by the hosting service. Browser extensions, compromised devices, or modified served code are outside this guarantee. The agent-based workflow uses the agent's normal privacy and tool settings.
-
-Always review flagged patterns in context. A clean report is not a safety guarantee. Do not paste real credentials into prompts. Do not approve broader file, network, or tool permissions than necessary.
-
-See [SECURITY.md](SECURITY.md) for reporting security issues.
+More detail: [testing](TESTING.md), [deployment](DEPLOYMENT.md), [compressor](compressor/README.md), [link format](compressor/docs/LINK-FORMAT.md), [security notes](compressor/docs/SECURITY.md), [changes](CHANGELOG.md), [reporting a security problem](SECURITY.md).
 
 ## License
 
-[MIT](LICENSE) applies to first-party PromptFortify code. The compressor includes bundled third-party libraries and frozen token data under their respective terms. See `compressor/docs/THIRD-PARTY-NOTICES.md`; verify full upstream notices and training-data provenance before public release.
+[MIT](LICENSE) for PromptFortify's own code. The compressor includes other open source software: see the [licenses page](https://promptfortify.com/licenses/).

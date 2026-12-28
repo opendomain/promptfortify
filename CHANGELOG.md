@@ -1,14 +1,33 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 — 2026-12-28
 
-- Compressor: typed, imported and opened prompts now share one editable box. Opened prompts can be edited directly, so the separate "Opened prompt" panel, "Use in editor" and "Load here" are gone.
-- Compressor: the safety check runs on every prompt and every edit; copy, save, share and AI-service buttons unlock only for the exact text that passed. AI-service buttons are now also available for typed prompts.
-- Compressor: unlocking a password-protected link keeps protection on, so an edited copy is not shared unprotected by accident.
-- Moved the website from `docs/` to the repository root, where GitHub Pages publishes from, so promptfortify.com serves the homepage instead of the README.
-- Added `_config.yml` to keep source, tests and repository docs off the website.
-- Homepage choices now read "Use the prompt compressor" and "Install the AI skill", with a direct link to the install guide.
-- Fixed the generated-artifact check on Windows: stable ZIP entry order, and ZIP contents compared instead of compressed bytes.
+Compressor
+
+- Typed, imported and opened prompts now share one editable box. The separate "Opened prompt" panel, "Use in editor" and "Load here" are gone.
+- The safety check runs on every prompt and every edit. Copy, save, share and AI-service buttons unlock only for the exact text that passed, and AI-service buttons now also work for typed prompts.
+- New protected links need a password of at least 8 characters. Links made earlier with a shorter one still open.
+- Unlocking a protected link keeps protection on, so an edited copy is not shared unprotected by accident.
+
+Safety check, in the browser and the skill
+
+- Fewer false alarms on everyday prompts, and more reworded attacks caught.
+- Large encoded blocks are now decoded and checked. The skill's scanner used to skip blocks over 16,384 characters without saying so.
+- Text with thousands of blank lines no longer slows the scanner down.
+- `.env`, `.ssh` and `.aws` are now recognized after a space.
+- Folder scans list `.git`, `node_modules`, `__pycache__` and media files as `excluded` instead of calling the scan incomplete. The new `--strict` option exits with 2 when anything was left out.
+
+Website
+
+- The homepage offers two choices, the compressor or the skill, with install steps for Claude, ChatGPT, Claude Code and Codex. The Quick Scan box and its JSON export are gone: the compressor runs the same check, and the skill's scanner still writes JSON.
+- Added a licenses page, a "page not found" page, a site icon, link previews and a sitemap. The menu now shows on phones.
+- The website moved from `docs/` to the repository root. `_config.yml` keeps source, tests and docs off it.
+
+Project
+
+- GitHub now runs the browser tests in Chromium, Firefox and WebKit on every push.
+- One version number for the whole project. Docs rewritten, with all test information in `TESTING.md`.
+- Fixed the built-file check on Windows.
 
 ## 0.3.0 — unified project (2026-12-27)
 

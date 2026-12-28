@@ -1,25 +1,30 @@
-# PromptFortify Link Compressor — integration-ready v0.2.1
+# Prompt compressor
 
-Build from the original supplied HTML with frozen token codec and embedded dependencies. Production destination: https://promptfortify.com/p/ (published from this repository by GitHub Pages).
+Source of https://promptfortify.com/p/. The build produces one self-contained file, `../p/index.html`, that makes no network requests and also works from a local copy.
 
-## Start
+## Build and test
 
-- Open `../p/index.html` in a modern browser, or serve it via HTTPS/localhost. The same file is the standalone distribution. Secure-context Web Crypto is required for all new links; clipboard access and desktop deep links are browser/OS dependent.
-- Enter or import a prompt. Review detected problems individually. Set the advisory link-length limit and optionally enter and confirm a strong password. Copy the resulting link or payload. Opened links appear in the same editable prompt box as typed text; every prompt and every edit is scanned, and copying, saving, sharing and AI-service links stay locked until the scan passes or each problem is acknowledged. Import preserves byte-exact UTF-8 line endings/BOM until edited; textarea editing follows browser newline normalization.
-- To build from the unified repository root, run `python3 tools/build.py`; alternatively run `python3 compressor/build.py` to rebuild only the compressor using the existing shared rules. No dependency downloads are needed; the build verifies every extracted vendor hash. `extract.py` documents and reproduces extraction from the original attachment; do not run it to overwrite existing hashes unless intentionally auditing a baseline change. There is no build-time network dependency.
-- Run `node tests/codecs.cjs` and `node tests/integrity.cjs`, and `node tests/providers.cjs` (Node 24 tested; browser-independent WebAssembly and Web Crypto checks). `python3 tests/smoke.py` uses Playwright and an installed Chromium binary (optionally set `CHROMIUM_PATH`, and `COMPRESSOR_URL` to test a deployed page). For browser use, test from HTTPS or localhost and file:// separately.
+From the repository root, run `python tools/build.py`. It checks the fingerprint of every frozen file in `vendor/` and downloads nothing. Tests are described in [TESTING.md](../TESTING.md).
 
-## Deploy manually, after review
+`extract.py` documents how `vendor/` was extracted from the original `vendor/baseline.html`. Only run it to audit that step.
 
-The combined repository publishes its root; `p/index.html` serves `/p/`. Retain the homepage and download bundle alongside it. For GitHub Pages, publish a directory containing `p/index.html`; do not publish the entire source tree or baseline attachment (the root `_config.yml` excludes them). Do not replace existing project files without reviewing their integration. For hosts allowing headers, adapt `docs/hosting-headers.txt`. GitHub Pages does not offer arbitrary response header configuration via this file; its meta CSP covers runtime restrictions but not frame-ancestors. This package does not connect or publish to GitHub or Cloudflare.
+## How it behaves
 
-## Features
+- **One prompt box.** Typed, imported and opened prompts share it. Every prompt and every edit is checked, and copying, saving, sharing and AI-service buttons stay locked until the check passes or each problem is acknowledged.
+- **Exact round trips.** Imported and opened text keeps its line endings and byte-order mark until it is edited.
+- **Shortest link wins.** Three compressors (`b2`, `t2`, `d1`) run in parallel for up to 5 seconds. Older `b1` and `t1` links still open but are never created. See [LINK-FORMAT.md](docs/LINK-FORMAT.md).
+- **Optional password.** AES-256-GCM with a key from PBKDF2 (600,000 rounds). New links need at least 8 characters. A lost password cannot be recovered.
+- **Limits.** Prompts over 50,000 characters cannot be checked, so they stay locked. Links that decode to more than 5 MB are rejected. The 4,000-character link length is only a warning.
+- **AI services.** ChatGPT, Claude and Copilot receive the prompt in the web address. Gemini support is experimental, so the prompt is also copied to the clipboard. A service may ignore the text or submit it right away.
 
-- Immutable b1/t1 read support; newly generated b2, t2 and d1 checked with 128-bit truncated SHA-256, or e1 authenticated encrypted by AES-256-GCM. Selection compares actual candidate payload length (encrypted-envelope length when enabled). Parallel cancellable codec workers, 5-second candidate deadline. Advisory 4,000-character default, configurable. Never generate a legacy format as a new link.
-- PBKDF2-HMAC-SHA256 (600,000 fixed iterations), random 16-byte salt and 12-byte nonce, 16-byte GCM tag. Password is separate from the link, no recovery. No persistence or telemetry in the new build. A link still exposes its length and could be captured by browser history, extensions, sync or recipients.
-- Scanner also embeds the canonical PromptFortify browser rules and merges shared high-priority findings with the existing detector results. Scanner retains supplied DOMPurify, is-unsafe, vard, llm-moat, PromptShield and custom checks; opaque-origin sandbox, no network in CSP, distinct acknowledgment controls and fail-closed handling for scanner failures and budget. Scanner is separate from codec workers; a DOM-heavy pathological rule may monopolize the browser event loop, so a wall-clock scan timeout is best effort, not a hard guarantee. Scan policy limits input to 50,000 UTF-16 units; longer prompts cannot be released by this UI. Decoder cap remains 5 MB. A client-side UI cannot prevent a user manually copying visible text/address or using devtools.
-- Claude Desktop prefill is documented, but the installed app and actual links were not tested. Claude web, ChatGPT, and Copilot receive URL-encoded text via `q`; Gemini receives the experimental `prompt` query parameter plus a clipboard fallback. No provider interaction is initiated automatically by this app. The provider may prefill, show a heading, ignore the parameter, or submit upon opening. Oversized links use explicit copy-and-open. Native provider behavior has not been live-tested.
+## Layout
 
-## Release state
+| Path | Contents |
+|---|---|
+| `src/` | Page, styles, app, link formats, AI-service links and scanner. `rules.mjs` is built from the skill's rules |
+| `vendor/` | Frozen third-party code and token data, with fingerprints in `vendor-lock.json` |
+| `licenses/` | License texts, used to build the licenses page |
+| `docs/` | Link format, security notes, third-party details, original specification and sample response headers |
+| `tests/` | Codec, integrity, AI-service link and browser tests |
 
-Implementation candidate, not production-certified. See `docs/TEST-REPORT.md`, `docs/LINK-FORMAT.md`, `docs/SECURITY.md`, `docs/THIRD-PARTY-NOTICES.md`, and `docs/MASTER-PROMPT.md` for the requested spec, validation evidence, limitations, and release gates. The provided vendor metadata is not an independently audited dependency manifest. Verify upstream notices and corpus licensing before redistributing publicly.
+[docs/SECURITY.md](docs/SECURITY.md) covers what the safety check can and cannot do. [docs/THIRD-PARTY-NOTICES.md](docs/THIRD-PARTY-NOTICES.md) covers where the third-party code came from.

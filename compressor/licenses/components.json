@@ -1,0 +1,11 @@
+[
+  {"name": "brotli-wasm", "version": "3.0.0 or 3.0.1 (identical file)", "license": "Apache-2.0", "use": "Brotli compression", "url": "https://github.com/httptoolkit/brotli-wasm", "texts": ["apache-2.0"]},
+  {"name": "rust-brotli (inside brotli-wasm)", "version": "as compiled into brotli-wasm", "license": "BSD-3-Clause and MIT", "use": "Brotli compression", "url": "https://github.com/dropbox/rust-brotli", "texts": ["rust-brotli-bsd", "rust-brotli-mit"]},
+  {"name": "tokenizers-wasm", "version": "1.0.0", "license": "Apache-2.0", "use": "Token codec", "url": "https://github.com/huggingface/tokenizers", "texts": ["apache-2.0"]},
+  {"name": "DOMPurify", "version": "3.5.2", "license": "Apache-2.0 or MPL-2.0", "use": "Safety check", "url": "https://github.com/cure53/DOMPurify", "texts": ["apache-2.0", "mpl-2.0"]},
+  {"name": "@andersmyrmel/vard", "version": "1.2.1", "license": "MIT", "use": "Safety check", "url": "https://github.com/andersmyrmel/vard", "texts": ["vard"]},
+  {"name": "llm-moat", "version": "0.2.3", "license": "MIT", "use": "Safety check", "url": "https://www.npmjs.com/package/llm-moat", "texts": ["llm-moat"]},
+  {"name": "@promptshield/core", "version": "1.0.1", "license": "MIT", "use": "Safety check", "url": "https://github.com/promptshield-io/promptshield", "texts": ["promptshield"]},
+  {"name": "is-unsafe", "version": "2.0.4", "license": "MIT", "use": "Safety check", "url": "https://github.com/NaturalIntelligence/is-unsafe", "texts": ["is-unsafe"]},
+  {"name": "confusables", "version": "1.1.1", "license": "MIT", "use": "Safety check", "url": "https://github.com/gc/confusables", "texts": ["confusables"]}
+]

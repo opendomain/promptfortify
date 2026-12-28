@@ -1,7 +1,7 @@
 # Contributing
 
-Keep the Python rules in `skills/promptfortify/scripts/scan_prompt.py` canonical. Add regression tests for new rules and known false positives. Do not add telemetry, network requests, remote-code execution, or automatic prompt execution to the scanner.
-
-Run Python and JavaScript tests, regenerate the static site artifacts using `python tools/build.py`, and verify them using `python tools/build.py --check`. For changes to the skill, retain its review-before-execution boundary.
-
-Use only synthetic or redacted example prompts. Do not submit secrets or sensitive real prompt data.
+- Detection rules live in `skills/promptfortify/scripts/scan_prompt.py`. The browser uses the same rules, generated from that file.
+- When you change a rule, add an attack it should catch and an ordinary prompt it should leave alone to `tests/fixtures/prompt-samples.json`. Both scanners are tested on that file.
+- Run `python tools/build.py`, commit the built files, and run the tests in [TESTING.md](TESTING.md).
+- Do not add telemetry, network requests, remote code or automatic prompt execution. The skill must keep its separate approval step before running anything.
+- Use only made-up example prompts. Never submit secrets or real private prompts.

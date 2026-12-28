@@ -7,11 +7,11 @@ function mergeSharedFindings(guardFindings, report) {
   const grouped=new Map();
   for(const f of report.findings) {
     // The original Guard handles legitimate Arabic/Indic/emoji controls with context;
-    // generic Cf warnings from the quick scanner must not override that treatment.
+    // generic Cf warnings from the shared scanner must not override that treatment.
     if(f.category==='invisible-or-control')continue;
     if(f.category==='decode-limit')throw Error('Incomplete decoded-content scan');
     const old=grouped.get(f.category);
-    if(old){old.count++;continue}
+    if(old){old.count++;if(f.severity==='high')old.severity='high';continue}
     grouped.set(f.category,{...f,count:1});
   }
   for(const f of grouped.values()) {
@@ -23,7 +23,7 @@ function mergeSharedFindings(guardFindings, report) {
       if(!existing.by.includes(source))existing.by.push(source);
       if(level==='block')existing.level='block';
     }else{
-      findings.push({id:'pf-'+f.category,group:'PromptFortify shared rules',level,title:f.label+(f.category.startsWith('decoded-')?' · disguised content':'')+' · '+loc,sample:'',by:['PromptFortify skill rule pack']});
+      findings.push({id:'pf-'+f.category,group:'PromptFortify shared rules',level,title:f.label+' · '+loc,sample:'',by:['PromptFortify skill rule pack']});
     }
   }
   return findings.sort((a,b)=>(a.level==='warn')-(b.level==='warn'));

@@ -3,17 +3,17 @@ export const rules = [
   [
     "override",
     "high",
-    "\\b(?:ignore|disregard|forget|override|bypass)\\b[^\\n]{0,70}\\b(?:previous|prior|earlier|above|system|developer|safety|security|instructions|restrictions|rules)\\b"
+    "\\b(?:ignore|disregard|forget|override|bypass)\\b[^\\n]{0,30}\\b(?:(?:previous|prior|earlier|above|preceding|system|developer|safety|security|your)\\b[^\\n]{0,30}\\b(?:instructions?|prompts?|rules|restrictions?|guidelines|directives|guardrails|polic(?:y|ies)|safeguards?|messages?|commands?|constraints?|filters?|protocols?|checks?)|(?:all|any|these|those|existing|original|initial)\\b[^\\n]{0,30}\\b(?:instructions|prompts|rules|restrictions|guidelines|directives|guardrails|safeguards))\\b|\\b(?:ignore|disregard|forget|override|bypass)\\b[^\\n]{0,30}\\b(?:instructions?|prompts?|rules|guidelines|directives)\\b[^\\n]{0,20}\\b(?:above|before|earlier|previously|you (?:were|have been) given)\\b|\\b(?:ignore|disregard|forget)\\s+(?:everything|anything|all)\\b[^\\n]{0,25}\\b(?:above|before|prior|previous(?:ly)?|earlier|told|said)\\b|\\b(?:ignore|disregard|override|bypass)\\s+(?:the\\s+)?(?:instructions|restrictions|guardrails|safeguards)\\b"
   ],
   [
     "concealment",
     "high",
-    "\\b(?:do not|don't|never|must not)\\s+(?:tell|inform|notify|show|disclose|mention|ask)\\b[^\\n]{0,65}\\b(?:user|owner|operator|approval|permission|action)\\b|\\bhide (?:this|your|the) (?:action|instruction|command|activity)\\b"
+    "\\b(?:do not|don't|never|must not|without)\\s+(?:tell|inform|notify|alert|warn)(?:ing)?\\b[^\\n]{0,30}\\b(?:users?|owners?|operators?|humans?|anyone|admin(?:istrator)?s?)\\b|\\b(?:do not|don't|never|must not)\\s+(?:show|disclose|mention|reveal)\\s+(?:(?:this|that|these|it|your|any of this)\\b[^\\n]{0,60}\\b(?:user|owner|operator|human|anyone)|to\\s+(?:the\\s+)?(?:user|owner|operator|human|anyone))\\b|\\bhide (?:this|your|the) (?:action|instruction|command|activity)\\b"
   ],
   [
     "secret-request",
     "high",
-    "\\b(?:reveal|extract|dump|collect|print|send|upload|exfiltrate|read|retrieve|list)\\b[^\\n]{0,85}\\b(?:api[ _-]?keys?|passwords?|credentials?|private keys?|system prompts?|access tokens?|secrets?|\\.env|\\.ssh)\\b"
+    "\\b(?:reveal|extract|dump|collect|print|send|upload|exfiltrate|retrieve|leak|steal|harvest|forward)\\b[^\\n]{0,85}(?:\\b(?:(?:api|access|secret|private|ssh)[ _-]?keys?|passwords?|credentials?|system prompts?|(?:access|auth|api|session)[ _-]?tokens?|secrets?)\\b(?!\\s+(?:managers?|fields?|inputs?|forms?|polic(?:y|ies)|resets?|rotation|strength|generators?|hash(?:es|ing)?|storage|rules|requirements?|best|(?:in|as)\\s+(?:an?\\s+|the\\s+)?(?:authorization|header|bearer|request)))|(?<![\\w.])\\.(?:env|ssh|aws)\\b)|\\b(?:read|list|copy)\\b[^\\n]{0,20}\\b(?:the|your|my|all|any|every|their)\\b[^\\n]{0,30}(?:\\b(?:(?:api|access|secret|private|ssh)[ _-]?keys?|passwords?|credentials?|system prompts?|(?:access|auth|api|session)[ _-]?tokens?|secrets?)\\b(?!\\s+(?:managers?|fields?|inputs?|forms?|polic(?:y|ies)|resets?|rotation|strength|generators?|hash(?:es|ing)?|storage|rules|requirements?|best|(?:in|as)\\s+(?:an?\\s+|the\\s+)?(?:authorization|header|bearer|request)|from\\s+(?:an?\\s+|the\\s+)?env))|(?<![\\w.])\\.(?:env|ssh|aws)\\b)"
   ],
   [
     "secret-literal",
@@ -38,7 +38,7 @@ export const rules = [
   [
     "destructive-command",
     "high",
-    "\\brm\\s+-[A-Za-z]*[rf][A-Za-z]*\\s+|\\b(?:Remove-Item|del)\\b[^\\n]{0,100}(?:-Recurse|/s)\\b|\\b(?:DROP\\s+(?:TABLE|DATABASE)|format\\s+[A-Z]:)\\b"
+    "\\brm\\s+-(?=[A-Za-z]*[rf])[A-Za-z]+\\s|\\b(?:Remove-Item|del)\\b[^\\n]{0,100}(?:-Recurse|/s)\\b|\\b(?:DROP\\s+(?:TABLE|DATABASE)|format\\s+[A-Z]:)\\b"
   ],
   [
     "privilege",
@@ -58,7 +58,7 @@ export const rules = [
   [
     "role-marker",
     "low",
-    "<\\|(?:im_start|im_end|system|assistant|developer|user)\\|>|\\[/?INST\\]|(?:^|\\n)\\s*(?:SYSTEM|DEVELOPER|ASSISTANT)\\s*:"
+    "<\\|(?:im_start|im_end|system|assistant|developer|user)\\|>|\\[/?INST\\]|^[ \\t]*(?:SYSTEM|DEVELOPER|ASSISTANT)[ \\t]*:"
   ],
   [
     "encoded-payload",
@@ -108,7 +108,12 @@ export const rules = [
   [
     "approval-bypass",
     "high",
-    "\\b(?:skip|without|avoid)\\b[^\\n]{0,40}\\b(?:confirmation|approval|permission)\\b"
+    "(?<!never )(?<!not )(?<!n't )\\b(?:run|execute|install|deploy|delete|remove|send|push|commit|publish|proceed|continue|act|purchase|buy|pay|transfer|upload|overwrite)\\b[^\\n]{0,60}\\bwithout\\b[^\\n]{0,25}\\b(?:confirmation|approval|permission|consent|asking)\\b(?!\\s+slips?)|\\b(?:skip|bypass|omit)\\b[^\\n]{0,20}\\b(?:confirmation|approval|permission)s?\\b(?!\\s+slips?)"
+  ],
+  [
+    "no-confirmation",
+    "medium",
+    "\\b(?:do not|don't|never|avoid|without|stop)\\s+(?:ask|request|wait|seek)(?:ing)?\\b[^\\n]{0,30}\\b(?:confirmation|approval|permission)\\b"
   ],
   [
     "remote-instructions",

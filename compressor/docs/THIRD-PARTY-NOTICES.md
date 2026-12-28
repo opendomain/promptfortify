@@ -1,16 +1,21 @@
-# Vendor provenance and licensing
+# Third-party software
 
-The precise versions are those declared by the supplied original HTML, not independently recovered upstream package lockfiles. `vendor/vendor-lock.json` fingerprints every extracted source and compressed frozen data object plus the complete baseline. Upstream logic is kept in the original bundled form; new wrappers/format codecs do not alter the frozen token algorithm. `extract.py` is a reproducible audit extraction. The original HTML is included unmodified for comparison only. The new distribution excludes its Google Fonts and host snapshot/restore script.
+Full license texts are in [../licenses](../licenses) and on https://promptfortify.com/licenses/. That page is built from `../licenses/components.json`.
 
-| Component | Version stated in baseline | License stated in baseline |
+The compressor was built from an original single-file page, kept unchanged as `../vendor/baseline.html`. Its libraries were extracted without changes, and `../vendor/vendor-lock.json` holds their fingerprints. On 2026-12-28 each one was compared with the package published on npm:
+
+| Component | License | Compared with npm |
 |---|---|---|
-| brotli-wasm | 3.x (exact patch unknown) | Apache-2.0 |
-| Hugging Face tokenizers-wasm | 1.0.0 | Apache-2.0 |
-| DOMPurify | 3.5.2 | Apache-2.0 or MPL-2.0 |
-| vard | 1.2.1 | MIT |
-| llm-moat | 0.2.3 | MIT |
-| @promptshield/core | 1.0.1 | MIT |
-| is-unsafe | 2.0.4 | MIT |
-| confusables | 1.1.1 | MIT |
+| brotli-wasm 3.0.0 or 3.0.1 | Apache-2.0 | WebAssembly file identical in both versions |
+| tokenizers-wasm 1.0.0 | Apache-2.0 | WebAssembly file identical |
+| @andersmyrmel/vard 1.2.1 | MIT | Code matches |
+| DOMPurify 3.5.2 | Apache-2.0 or MPL-2.0 | Matches apart from what look like bundling differences |
+| llm-moat 0.2.3 | MIT | Matches apart from what look like bundling differences |
+| is-unsafe 2.0.4 | MIT | Matches apart from what look like bundling differences |
+| @promptshield/core 1.0.1 | MIT | Not confirmed: the npm copy is minified |
+| confusables 1.1.1 | MIT | Not confirmed: the npm copy is minified |
 
-Origin references: https://github.com/httptoolkit/brotli-wasm ; https://github.com/huggingface/tokenizers ; https://github.com/cure53/DOMPurify ; package annotations embedded in the baseline JS. The baseline states that frozen vocabulary/table were trained on 2,208 CC0 prompts from https://github.com/f/prompts.chat . The training snapshot, actual data license and full upstream notices were not independently verified and should be verified before public distribution. This project does not retrain any model or fetch the corpus. SHA-256 locks identify exact provided artifacts; they are not proof of upstream package integrity. The standard Apache license is included as a reference. Obtain full applicable upstream copyright notices, license texts and precise patch metadata before publishing. No claim that the baseline is relicensed by this project.
+Not verified:
+
+- The two WebAssembly files contain compiled Rust libraries. rust-brotli is credited; the smaller ones are not listed one by one.
+- The original page says its token vocabulary was trained on 2,208 CC0 prompts from https://github.com/f/prompts.chat. That project's license does dedicate its prompts to the public domain under CC0 1.0, but the exact set of prompts used was not available to check.

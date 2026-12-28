@@ -1,13 +1,26 @@
-# Threat model and release caveats
+# Security notes for the compressor
 
-Untrusted remote fragments may contain malformed data, active content, hidden model instructions, oversized compressed content or expensive patterns. Modern formats have corruption/authentication checking, strict version and framing checks, input/output and token bounds, and separate codec workers with termination deadlines. Encryption protects content against link viewers who lack the password; weak passwords and compromised clients are out of scope. A digest alone gives no proof of author or malicious tamper protection. Legacy integrity is necessarily weaker.
+## What it defends against
 
-The security engine's supplied guard and library code is unchanged; its original max scan is 50,000 UTF-16 units and five decode iterations with up to ten candidate views. A bridge refuses to authorize incomplete scans, runs only in an opaque-origin sandboxed frame with no network policy, and verifies messages by frame source and request ID. A DOM-dependent scanner isn't a separate JS worker; timer-based scan control cannot preempt long synchronous regex work. This is a remaining hardening item. Broad context and overlapping detectors are heuristic; quoted attack terms/code can be flagged, unfamiliar attacks may be missed, and library votes may correlate. Findings are grouped by stable baseline IDs, not every occurrence. Clean scans are not assurances of harmlessness. The original baseline guard is not a complete semantic security analyzer.
+A link can carry anything: broken data, active HTML, hidden instructions or a decompression bomb.
 
-Main UI holds all output actions while pending/blocked; opened content is placed in the prompt textarea as plain text (never parsed as HTML) and copy/share/forward controls are withheld until each distinct block ID is acknowledged. Scanner failures cannot be acknowledged away. Typed, imported and opened prompts share one box and one scan path; Clear, editing, importing and hash changes all revoke authorization and acknowledgments immediately, before the rescan. After an encrypted link is unlocked its password is kept in the page's password fields so that re-shared copies stay protected; Clear or opening another link removes it. Prompts over 100,000 characters are shown as a shortened view-only preview and stay blocked. Browser-level clipboard/address-bar selection is not a security boundary; no guarantee of secure memory erasure. Import retains original bytes until editor edit, when browser textarea newline normalization applies.
+- **Decoding** is strict about format, size (5 MB decoded) and time, and runs in workers that can be stopped.
+- **Prompt text** is only ever placed in a text box, never parsed as HTML by the page.
+- **The scanner** runs in a sandboxed frame with its own origin and no network access. The page accepts results only from that frame, for the current request.
+- **Nothing leaves the page** until the check passes or each problem is acknowledged. Editing, importing, clearing or opening another link withdraws that approval immediately. A failed or incomplete check cannot be acknowledged away.
+- **The page** loads nothing from other sites and stores nothing. After a protected link is unlocked, its password stays in the page's password fields so that a re-shared copy stays protected. Clear, or opening another link, removes it.
 
-No external fonts, analytics, host snapshot integration, remote scripts, or local persistence are in the new build. Its only intentional external destinations are user-activated provider navigation, or a URL that a user copies and opens elsewhere. Web provider links include the complete URL-encoded prompt, only after explicit safety authorization and user navigation. Providers may submit automatically upon opening; the app itself never simulates submission. The prompt is plaintext query data and can appear in provider/browser logs and history. Experimental Gemini attempts clipboard copy on click. Manual copy and password sharing can expose sensitive data; browser history and extensions may see URL fragments. Original baseline is included for audit only; do not serve it. Main CSP is meta-based; set frame-ancestors as an HTTP header on supported hosts. The scanner frame is sandboxed to scripts only, with an opaque origin and no network access. New generated unencrypted URLs can be intentionally changed by anyone recomputing the checksum. Before public deployment conduct real browser CSP/network/sandbox, scanner adversarial, async race, accessibility and provider testing.
+## What it does not do
 
-## Unified project integration
+- **It is not proof of safety.** The check combines this project's rules with five open source detectors. It finds known patterns, can miss new wording, and can flag harmless text that quotes attacks or contains code.
+- **It cannot always stop itself.** The time limit cannot interrupt a single very slow pattern.
+- **Link checksums are not signatures.** They catch damage, not deliberate changes. Anyone can alter an unprotected link and recompute the checksum. Old `b1` and `t1` links have weaker or no checksums.
+- **Passwords are only as strong as you make them.** Whoever has a protected link can guess offline without limit. Eight characters is the minimum for new links, not a recommendation: use four or more random words. A protected link still reveals roughly how long the prompt is.
+- **It cannot protect against the device or browser.** History, sync, extensions and the clipboard may keep links or prompts, and memory cannot be reliably erased.
+- **AI services see the prompt.** It is sent in the web address, so it can appear in their logs and your history.
 
-The self-contained compressor now embeds the same generated rule pack and static browser scanner code as the homepage. Shared high findings require acknowledgment, medium/low findings warn, aliases are merged with matching Guard findings, and incomplete/truncated shared reports fail closed. The stricter original Guard Unicode handling is retained rather than treating all format controls as suspicious. Both scan engines remain heuristic; the two interfaces have different limits and may report different results. The browser scanner timeout is still best effort for synchronous DOM-dependent patterns.
+## Hosting
+
+The page sets its own Content-Security-Policy. GitHub Pages cannot send custom headers, so the page cannot forbid being shown inside another site's frame there. On a host that supports headers, use `hosting-headers.txt`. Never publish `../vendor/baseline.html`, the original page kept for comparison.
+
+Prompts over 100,000 characters open as a shortened, view-only preview and stay locked.

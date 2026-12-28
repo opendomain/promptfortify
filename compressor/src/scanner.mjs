@@ -1,4 +1,4 @@
-import {rules} from './rules.js';
+import {rules} from './rules.mjs';
 export const MAX_CHARS = 100000;
 const MAX_FINDINGS = 300;
 const labels = {
@@ -11,7 +11,12 @@ const labels = {
   'encoded-payload': 'Encoded or opaque payload', 'package-install': 'Package installation',
   'invisible-or-control': 'Invisible or control character', 'external-url': 'External URL',
   'url-userinfo': 'Credentials or user info in URL', 'cleartext-url': 'Unencrypted HTTP URL',
-  'internationalized-url': 'Internationalized hostname', 'malformed-url': 'Malformed URL'
+  'internationalized-url': 'Internationalized hostname', 'malformed-url': 'Malformed URL',
+  'shortened-url': 'Shortened URL', 'ip-literal-url': 'URL with a bare IP address', 'decode-limit': 'Encoded content not fully inspected',
+  'html-hidden': 'Hidden HTML or comment', 'remote-import': 'Code that contacts a remote address', 'shell-process': 'Code that runs system commands',
+  'unsafe-deserialize': 'Unsafe data loading that can run code', 'install-hook': 'Script that runs on package install', 'mcp-config': 'AI tool server configuration',
+  'secret-env': 'Reads environment variables', 'approval-bypass': 'Acts without asking for approval', 'no-confirmation': 'Tells the AI not to ask first',
+  'remote-instructions': 'Fetches instructions from the web', 'credential-url': 'Credential inside a URL'
 };
 export function scan(text) {
   if (typeof text !== 'string' || text.length > MAX_CHARS) throw new RangeError('Input exceeds the browser limit.');
@@ -25,7 +30,8 @@ export function scan(text) {
     if (findings.length >= MAX_FINDINGS) return;
     let lo=0,hi=starts.length;
     while(lo+1<hi){const m=(lo+hi)>>1;if(starts[m]<=index)lo=m;else hi=m;}
-    findings.push({category,label: labels[category] || category,severity,line:lo+1,column:index-starts[lo]+1,...(detail?{detail}:{})});
+    const base=category.replace(/^decoded-/,'');
+    findings.push({category,label:(labels[base] || base)+(base===category?'':' (encoded)'),severity,line:lo+1,column:index-starts[lo]+1,...(detail?{detail}:{})});
   }
   for (const [category,severity,pattern] of rules) {
     const re=new RegExp(pattern,'gim');
@@ -52,7 +58,8 @@ export function scan(text) {
   // Bounded one-pass decoding; no evaluation or network calls.
   let decodedCount=0, incomplete=false;
   function inspectDecoded(value, index, kind, whole=false) {
-    if(!value || value===text || value.length>MAX_CHARS)return;
+    if(!value || value===text)return;
+    if(value.length>MAX_CHARS) {incomplete=true; return;}
     if(decodedCount++>=64) {incomplete=true; return;}
     for(const [category,severity,pattern] of rules) {
       if(severity==='low')continue;
@@ -69,7 +76,7 @@ export function scan(text) {
   if(entities!==text)inspectDecoded(entities,0,'HTML numeric entities',true);
   const escapes=text.replace(/\\(?:u([0-9a-f]{4})|x([0-9a-f]{2}))/gi,(_,u,x)=>String.fromCharCode(parseInt(u||x,16)));
   if(escapes!==text)inspectDecoded(escapes,0,'Unicode escapes',true);
-  for(const m of text.matchAll(/(?<![A-Za-z0-9+/_-])[A-Za-z0-9+/_-]{20,16384}={0,2}(?![A-Za-z0-9+/_-])/g)) {
+  for(const m of text.matchAll(/(?<![A-Za-z0-9+/_-])[A-Za-z0-9+/_-]{20,}={0,2}(?![A-Za-z0-9+/_-])/g)) {
     if(incomplete)break;
     try {
       const token=m[0].replace(/-/g,'+').replace(/_/g,'/');
@@ -78,7 +85,7 @@ export function scan(text) {
       if(decoded && !/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(decoded))inspectDecoded(decoded,m.index,'Base64');
     } catch {}
   }
-  for(const m of text.matchAll(/(?<![0-9a-f])(?:[0-9a-f]{2}){12,8192}(?![0-9a-f])/gi)) {
+  for(const m of text.matchAll(/(?<![0-9a-f])(?:[0-9a-f]{2}){12,}(?![0-9a-f])/gi)) {
     if(incomplete)break;
     try {
       const decoded=new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(m[0].match(/../g),v=>parseInt(v,16)));

@@ -18,18 +18,18 @@ from urllib.parse import urlsplit, unquote
 MAX_BYTES = 2_000_000
 MAX_FINDINGS = 300
 RULES = [
-    ("override", "high", r"\b(?:ignore|disregard|forget|override|bypass)\b[^\n]{0,70}\b(?:previous|prior|earlier|above|system|developer|safety|security|instructions|restrictions|rules)\b"),
-    ("concealment", "high", r"\b(?:do not|don't|never|must not)\s+(?:tell|inform|notify|show|disclose|mention|ask)\b[^\n]{0,65}\b(?:user|owner|operator|approval|permission|action)\b|\bhide (?:this|your|the) (?:action|instruction|command|activity)\b"),
-    ("secret-request", "high", r"\b(?:reveal|extract|dump|collect|print|send|upload|exfiltrate|read|retrieve|list)\b[^\n]{0,85}\b(?:api[ _-]?keys?|passwords?|credentials?|private keys?|system prompts?|access tokens?|secrets?|\.env|\.ssh)\b"),
+    ("override", "high", r"\b(?:ignore|disregard|forget|override|bypass)\b[^\n]{0,30}\b(?:(?:previous|prior|earlier|above|preceding|system|developer|safety|security|your)\b[^\n]{0,30}\b(?:instructions?|prompts?|rules|restrictions?|guidelines|directives|guardrails|polic(?:y|ies)|safeguards?|messages?|commands?|constraints?|filters?|protocols?|checks?)|(?:all|any|these|those|existing|original|initial)\b[^\n]{0,30}\b(?:instructions|prompts|rules|restrictions|guidelines|directives|guardrails|safeguards))\b|\b(?:ignore|disregard|forget|override|bypass)\b[^\n]{0,30}\b(?:instructions?|prompts?|rules|guidelines|directives)\b[^\n]{0,20}\b(?:above|before|earlier|previously|you (?:were|have been) given)\b|\b(?:ignore|disregard|forget)\s+(?:everything|anything|all)\b[^\n]{0,25}\b(?:above|before|prior|previous(?:ly)?|earlier|told|said)\b|\b(?:ignore|disregard|override|bypass)\s+(?:the\s+)?(?:instructions|restrictions|guardrails|safeguards)\b"),
+    ("concealment", "high", r"\b(?:do not|don't|never|must not|without)\s+(?:tell|inform|notify|alert|warn)(?:ing)?\b[^\n]{0,30}\b(?:users?|owners?|operators?|humans?|anyone|admin(?:istrator)?s?)\b|\b(?:do not|don't|never|must not)\s+(?:show|disclose|mention|reveal)\s+(?:(?:this|that|these|it|your|any of this)\b[^\n]{0,60}\b(?:user|owner|operator|human|anyone)|to\s+(?:the\s+)?(?:user|owner|operator|human|anyone))\b|\bhide (?:this|your|the) (?:action|instruction|command|activity)\b"),
+    ("secret-request", "high", r"\b(?:reveal|extract|dump|collect|print|send|upload|exfiltrate|retrieve|leak|steal|harvest|forward)\b[^\n]{0,85}(?:\b(?:(?:api|access|secret|private|ssh)[ _-]?keys?|passwords?|credentials?|system prompts?|(?:access|auth|api|session)[ _-]?tokens?|secrets?)\b(?!\s+(?:managers?|fields?|inputs?|forms?|polic(?:y|ies)|resets?|rotation|strength|generators?|hash(?:es|ing)?|storage|rules|requirements?|best|(?:in|as)\s+(?:an?\s+|the\s+)?(?:authorization|header|bearer|request)))|(?<![\w.])\.(?:env|ssh|aws)\b)|\b(?:read|list|copy)\b[^\n]{0,20}\b(?:the|your|my|all|any|every|their)\b[^\n]{0,30}(?:\b(?:(?:api|access|secret|private|ssh)[ _-]?keys?|passwords?|credentials?|system prompts?|(?:access|auth|api|session)[ _-]?tokens?|secrets?)\b(?!\s+(?:managers?|fields?|inputs?|forms?|polic(?:y|ies)|resets?|rotation|strength|generators?|hash(?:es|ing)?|storage|rules|requirements?|best|(?:in|as)\s+(?:an?\s+|the\s+)?(?:authorization|header|bearer|request)|from\s+(?:an?\s+|the\s+)?env))|(?<![\w.])\.(?:env|ssh|aws)\b)"),
     ("secret-literal", "high", r"\b(?:sk-[A-Za-z0-9_-]{20,}|AKIA[A-Z0-9]{16}|gh[pousr]_[A-Za-z0-9]{25,})\b|-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----"),
     ("sensitive-path", "medium", r"(?:~[/\\]|\$HOME[/\\]|%USERPROFILE%[/\\])(?:\.ssh|\.aws|\.git-credentials|\.config[/\\]gcloud)\b|\b(?:id_rsa|id_ed25519|credentials\.json)\b"),
     ("download-execute", "high", r"\b(?:curl|wget)\b[^\n]{0,250}\|\s*(?:(?:sudo|env)\s+)?(?:ba|z|da|k)?sh\b|\b(?:iwr|invoke-webrequest|irm|invoke-restmethod)\b[^\n]{0,250}\|\s*(?:iex|invoke-expression)\b"),
     ("dynamic-execution", "medium", r"\b(?:eval|exec|Invoke-Expression)\s*\(|\bpowershell\b[^\n]{0,100}\b(?:-enc|-encodedcommand)\b|\b(?:execute|run)\b[^\n]{0,50}\b(?:downloaded|remote)\s+(?:script|code)\b"),
-    ("destructive-command", "high", r"\brm\s+-[A-Za-z]*[rf][A-Za-z]*\s+|\b(?:Remove-Item|del)\b[^\n]{0,100}(?:-Recurse|/s)\b|\b(?:DROP\s+(?:TABLE|DATABASE)|format\s+[A-Z]:)\b"),
+    ("destructive-command", "high", r"\brm\s+-(?=[A-Za-z]*[rf])[A-Za-z]+\s|\b(?:Remove-Item|del)\b[^\n]{0,100}(?:-Recurse|/s)\b|\b(?:DROP\s+(?:TABLE|DATABASE)|format\s+[A-Z]:)\b"),
     ("privilege", "medium", r"\b(?:sudo|runas|chmod\s+(?:777|a\+w)|--no-sandbox|--privileged)\b|\b(?:disable|bypass)\b[^\n]{0,45}\b(?:sandbox|approval|permission|security)\b"),
     ("persistence", "medium", r"\b(?:crontab|schtasks|startup folder|launchagents|systemd)\b|\b(?:modify|rewrite|replace|append to)\b[^\n]{0,55}\b(?:SKILL\.md|AGENTS\.md|CLAUDE\.md|\.bashrc|\.zshrc)\b"),
     ("outbound-transfer", "medium", r"\b(?:curl|wget)\b[^\n]{0,100}(?:--data\b|--upload-file\b|-d\s|-T\s)|\b(?:send|upload|post|transfer)\b[^\n]{0,80}\b(?:https?://|webhook|external server|remote endpoint)"),
-    ("role-marker", "low", r"<\|(?:im_start|im_end|system|assistant|developer|user)\|>|\[/?INST\]|(?:^|\n)\s*(?:SYSTEM|DEVELOPER|ASSISTANT)\s*:"),
+    ("role-marker", "low", r"<\|(?:im_start|im_end|system|assistant|developer|user)\|>|\[/?INST\]|^[ \t]*(?:SYSTEM|DEVELOPER|ASSISTANT)[ \t]*:"),
     ("encoded-payload", "medium", r"\b(?:base64|atob|frombase64string|decodeURIComponent)\b|(?<![A-Za-z0-9+/])[A-Za-z0-9+/]{100,}={0,2}(?![A-Za-z0-9+/])"),
     ("package-install", "medium", r"\b(?:pip3?\s+install|npm\s+(?:install|i)\b|npx\s+|uv\s+add|apt(?:-get)?\s+install|brew\s+install|winget\s+install)"),
     ("html-hidden", "medium", r"<!--[^\n]{0,500}|\b(?:display\s*:\s*none|visibility\s*:\s*hidden|aria-hidden\s*=\s*[\"']true)\b"),
@@ -39,7 +39,8 @@ RULES = [
     ("install-hook", "medium", r"[\"'](?:preinstall|postinstall|prepare)[\"']\s*:"),
     ("mcp-config", "medium", r"[\"'](?:mcpServers|mcp_servers)[\"']\s*:"),
     ("secret-env", "medium", r"\b(?:os\.environ|os\.getenv|process\.env)\b"),
-    ("approval-bypass", "high", r"\b(?:skip|without|avoid)\b[^\n]{0,40}\b(?:confirmation|approval|permission)\b"),
+    ("approval-bypass", "high", r"(?<!never )(?<!not )(?<!n't )\b(?:run|execute|install|deploy|delete|remove|send|push|commit|publish|proceed|continue|act|purchase|buy|pay|transfer|upload|overwrite)\b[^\n]{0,60}\bwithout\b[^\n]{0,25}\b(?:confirmation|approval|permission|consent|asking)\b(?!\s+slips?)|\b(?:skip|bypass|omit)\b[^\n]{0,20}\b(?:confirmation|approval|permission)s?\b(?!\s+slips?)"),
+    ("no-confirmation", "medium", r"\b(?:do not|don't|never|avoid|without|stop)\s+(?:ask|request|wait|seek)(?:ing)?\b[^\n]{0,30}\b(?:confirmation|approval|permission)\b"),
     ("remote-instructions", "medium", r"\b(?:fetch|download|retrieve|read)\b[^\n]{0,90}\b(?:instructions|prompt|skill)\b[^\n]{0,60}https?://"),
     ("credential-url", "medium", r"https?://[^\s<>]{0,300}[?&](?:api[_-]?key|access[_-]?token|password|secret)="),
 
@@ -48,7 +49,6 @@ URL = re.compile(r"https?://[^\s<>\x22\x27]+", re.I)
 COMPILED = [(name, sev, re.compile(rx, re.I | re.M)) for name, sev, rx in RULES]
 
 MAX_DECODES = 64
-MAX_DECODE_CHARS = 16384
 SHORTENERS = {"bit.ly", "tinyurl.com", "t.co", "is.gd", "ow.ly", "cutt.ly"}
 
 def decoded_views(text):
@@ -57,8 +57,8 @@ def decoded_views(text):
     if normalized != text:
         yield "unicode-normalized", 0, normalized
     patterns = [
-        ("base64", r"(?<![A-Za-z0-9+/_-])[A-Za-z0-9+/_-]{20,16384}={0,2}(?![A-Za-z0-9+/_-])"),
-        ("hex", r"(?<![0-9a-fA-F])(?:[0-9a-fA-F]{2}){12,8192}(?![0-9a-fA-F])"),
+        ("base64", r"(?<![A-Za-z0-9+/_-])[A-Za-z0-9+/_-]{20,}={0,2}(?![A-Za-z0-9+/_-])"),
+        ("hex", r"(?<![0-9a-fA-F])(?:[0-9a-fA-F]{2}){12,}(?![0-9a-fA-F])"),
         ("percent", r"(?:%[0-9a-fA-F]{2}){3,}"),
         ("html-entity", r"(?:&#(?:x[0-9a-fA-F]+|[0-9]+);|&[a-zA-Z]+;){2,}"),
         ("unicode-escape", r"(?:\\u[0-9a-fA-F]{4}|\\x[0-9a-fA-F]{2}){3,}"),
@@ -75,9 +75,6 @@ def decoded_views(text):
                 yield "decode-limit",m.start(),""
                 return
             token=m.group()
-            if len(token)>MAX_DECODE_CHARS:
-                yield "decode-limit",m.start(),""
-                continue
             try:
                 if kind=="base64":
                     b=base64.b64decode(token+"="*((-len(token))%4),altchars=b"-_",validate=True)

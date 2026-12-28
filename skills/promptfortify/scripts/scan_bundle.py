@@ -12,9 +12,21 @@ MAX_FILES = 256
 MAX_TOTAL = 16_000_000
 MAX_ARCHIVE = 20_000_000
 MAX_RATIO = 200
+EXCLUDED_FOLDERS = {".git", "node_modules", "__pycache__"}
+# Media is excluded only when its signature matches its extension; anything else that is not text stays "incomplete".
+MEDIA = {".png": b"\x89PNG\r\n\x1a\n", ".jpg": b"\xff\xd8\xff", ".jpeg": b"\xff\xd8\xff", ".gif": b"GIF8", ".ico": b"\0\0\1\0",
+         ".woff": b"wOFF", ".woff2": b"wOF2", ".ttf": b"\0\1\0\0", ".otf": b"OTTO", ".mp3": b"ID3"}
+
+def is_media(name, head):
+    suffix = PurePosixPath(str(name).replace(chr(92), "/")).suffix.lower()
+    if suffix == ".webp":
+        return head[:4] == b"RIFF" and head[8:12] == b"WEBP"
+    if suffix == ".mp4":
+        return head[4:8] == b"ftyp"
+    return suffix in MEDIA and head.startswith(MEDIA[suffix])
 
 def scan_bundle(inputs):
-    files, skipped = [], []
+    files, skipped, excluded = [], [], []
     total = 0
     attempted = 0
     limited = False
@@ -23,6 +35,9 @@ def scan_bundle(inputs):
         limited = True
         if len(skipped) < MAX_FILES:
             skipped.append({"path": str(name), "reason": reason})
+    def exclude(name, reason):
+        # Left out by design: always reported, but does not make the scan incomplete.
+        excluded.append({"path": str(name), "reason": reason})
     def reserve(name, size):
         nonlocal attempted
         if attempted >= MAX_FILES:
@@ -72,6 +87,14 @@ def scan_bundle(inputs):
                     if name.lower().endswith((".zip", ".7z", ".tar", ".gz", ".rar")):
                         skip(label, "nested archives unsupported")
                         continue
+                    try:
+                        with z.open(i) as stream:
+                            head = stream.read(16)
+                    except (OSError, RuntimeError, ValueError, NotImplementedError, zipfile.BadZipFile):
+                        head = b""
+                    if is_media(name, head):
+                        exclude(label, "media file, not text")
+                        continue
                     if not reserve(label, i.file_size):
                         continue
                     try:
@@ -98,6 +121,11 @@ def scan_bundle(inputs):
                 skip(path, "unsupported archive type")
                 return
             size = path.stat().st_size
+            with path.open("rb") as stream:
+                head = stream.read(16)
+            if is_media(path, head):
+                exclude(path, "media file, not text")
+                return
             if not reserve(path, size):
                 return
             with path.open("rb") as stream:
@@ -116,8 +144,11 @@ def scan_bundle(inputs):
             for root, dirs, names in os.walk(path, followlinks=False, onerror=error):
                 dirs.sort(); names.sort()
                 for d in list(dirs):
-                    if (Path(root)/d).is_symlink() or d in {".git", "node_modules", "__pycache__"}:
-                        skip(Path(root)/d, "symlink or excluded generated/metadata folder")
+                    if (Path(root)/d).is_symlink():
+                        skip(Path(root)/d, "symlink")
+                        dirs.remove(d)
+                    elif d in EXCLUDED_FOLDERS:
+                        exclude(Path(root)/d, "generated or metadata folder")
                         dirs.remove(d)
                 for name in names:
                     if attempted >= MAX_FILES:
@@ -130,16 +161,17 @@ def scan_bundle(inputs):
             file(path)
     return {"scanner":"promptfortify-bundle-v2", "files_scanned":len(files), "bytes_scanned":total,
             "findings_total":sum(f["findings_total"] for f in files), "incomplete":limited,
-            "skipped":skipped, "files":files, "limitation":"Static UTF-8 inspection only; no extraction or execution."}
+            "skipped":skipped, "excluded":excluded, "files":files, "limitation":"Static UTF-8 inspection only; no extraction or execution."}
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("paths", nargs="+")
     p.add_argument("--fail-on", choices=["low","medium","high"])
+    p.add_argument("--strict", action="store_true", help="Also exit 2 when media files or .git, node_modules and __pycache__ folders were left out")
     args = p.parse_args()
     report = scan_bundle(args.paths)
     print(json.dumps(report, indent=2, ensure_ascii=True))
-    if report["incomplete"]:
+    if report["incomplete"] or (args.strict and report["excluded"]):
         return 2
     ranks = {"low":1,"medium":2,"high":3}
     return int(bool(args.fail_on and any(ranks[f["severity"]] >= ranks[args.fail_on] for file in report["files"] for f in file["findings"])))
