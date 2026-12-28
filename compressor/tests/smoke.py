@@ -20,11 +20,14 @@ def link(text, damage=False):
     return '#d1-' + b64(hashlib.sha256(('d1-' + payload).encode()).digest()[:16]) + (payload[:-3] if damage else payload)
 
 def prompt(page): return page.locator('#prompt')
+def reopen(page):
+    """Open the link the page just generated, as a recipient would."""
+    fragment = page.locator('#packed').input_value(); assert fragment; page.goto('about:blank'); page.goto(url + '#' + fragment)
 def released(page):
     expect(page.locator('#copyplain')).to_be_enabled(timeout=SLOW); expect(page.locator('#exportplain')).to_be_enabled()
     expect(page.locator('#providerbuttons a')).to_have_count(4)
 def withheld(page):
-    for button in ('#copyplain', '#exportplain', '#copy', '#copytext', '#load'): expect(page.locator(button)).to_be_disabled()
+    for button in ('#copyplain', '#exportplain', '#copy', '#copytext'): expect(page.locator(button)).to_be_disabled()
     expect(page.locator('#providerbuttons > *')).to_have_count(0); expect(page.locator('#packed')).to_have_value('')
 def blocked(page):
     expect(page.locator('#findings input[type=checkbox]').first).to_be_visible(timeout=SLOW); withheld(page)
@@ -39,7 +42,7 @@ def typed(page):
     total = int(page.locator('#total').inner_text().replace(',', ''))
     page.locator('#limit').fill(str(total)); expect(page.locator('#status')).not_to_contain_text('over')
     page.locator('#limit').fill(str(total - 1)); expect(page.locator('#status')).to_contain_text('over'); expect(page.locator('#copy')).to_be_enabled()
-    page.locator('#load').click(); expect(page.locator('#found')).to_contain_text('Opened from a link', timeout=SLOW)
+    reopen(page); expect(page.locator('#found')).to_contain_text('Opened from a link', timeout=SLOW)
     released(page); expect(prompt(page)).to_have_value(SAFE)
 
 def typed_risky(page):
@@ -50,7 +53,7 @@ def typed_risky(page):
 def one_box(page):
     page.goto(url + link(SAFE)); released(page); expect(prompt(page)).to_have_value(SAFE); expect(prompt(page)).to_be_editable()
     assert page.locator('iframe').count() == 1, 'only the hidden scanner frame remains'
-    assert page.locator('#prompt').count() == 1 and page.get_by_text('Use in editor').count() == 0 and page.locator('#opened, #plain, #upgrade').count() == 0
+    assert page.locator('#prompt').count() == 1 and page.get_by_text(re.compile('Use in editor|Load here')).count() == 0 and page.locator('#opened, #plain, #upgrade, #load').count() == 0
     assert page.locator('#prompt').bounding_box()['y'] < page.locator('.hero').bounding_box()['y'], 'an opened prompt is shown first'
 
 def edit_opened(page):
@@ -76,13 +79,13 @@ def encrypted(page):
     page.goto(url); prompt(page).fill('Write a short travel itinerary.'); page.locator('#encrypt').check()
     page.locator('#password').fill(secret); page.locator('#confirm').fill(secret)
     expect(page.locator('#copy')).to_be_enabled(timeout=SLOW); assert page.locator('#packed').input_value().startswith('e1-')
-    page.locator('#load').click(); expect(page.locator('#unlock')).to_be_visible(); expect(prompt(page)).to_have_value(''); expect(prompt(page)).not_to_be_editable(); withheld(page)
+    reopen(page); expect(page.locator('#unlock')).to_be_visible(); expect(prompt(page)).to_have_value(''); expect(prompt(page)).not_to_be_editable(); withheld(page)
     page.locator('#unlockpass').fill('wrong'); page.locator('#unlockbtn').click(); expect(page.locator('#found')).to_contain_text('Wrong password', timeout=SLOW); withheld(page)
     page.locator('#unlockpass').fill(secret); page.locator('#unlockbtn').click(); released(page)
     expect(prompt(page)).to_have_value('Write a short travel itinerary.'); expect(page.locator('#unlock')).to_be_hidden()
     # A protected prompt must not turn into an unprotected share link when edited.
     prompt(page).fill('Write a long travel itinerary.'); expect(page.locator('#copy')).to_be_enabled(timeout=SLOW); assert page.locator('#packed').input_value().startswith('e1-')
-    page.locator('#load').click(); expect(page.locator('#unlock')).to_be_visible()
+    reopen(page); expect(page.locator('#unlock')).to_be_visible()
     page.locator('#unlockpass').fill(secret); page.locator('#unlockpass').press('Enter'); released(page); expect(prompt(page)).to_have_value('Write a long travel itinerary.')
     # The next, unprotected link must not inherit that password.
     page.evaluate('h=>{location.hash=h}', link(SAFE)); expect(prompt(page)).to_have_value(SAFE, timeout=SLOW); released(page); expect(page.locator('#encrypt')).not_to_be_checked(); expect(page.locator('#password')).to_have_value('')
