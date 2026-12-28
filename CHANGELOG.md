@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.2 — 2026-12-28
+
+- Compressor: links can now be up to 8,000 characters long before the length warning appears, up from 4,000. It is still only a warning, and you can change the number on the page.
+- Compressor: opens in the light theme. Dark and System are still in the Theme menu. After Back or a reload, the page now always matches the theme shown in the menu.
+- The skill is unchanged.
+
 ## 0.5.1 — 2026-12-28
 
 - Added `plugin-claude/`, a text-only plugin for Anthropic's directory, which accepts scripts only from Verified organizations. It is the same skill without the Python scanners. `tools/build.py` generates it from `plugin/`.

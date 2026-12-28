@@ -4,7 +4,7 @@ python compressor/tests/smoke.py [case ...]   runs the named cases, or all of th
 BROWSER is chromium (default), firefox or webkit; CHROMIUM_PATH uses an installed Chrome instead of Playwright's own.
 COMPRESSOR_URL tests a deployed page instead of the local build.
 """
-import base64, hashlib, json, re, sys, zlib
+import base64, hashlib, json, random, re, sys, zlib
 from os import environ
 from pathlib import Path
 from urllib.parse import quote
@@ -42,6 +42,24 @@ def acknowledge(page):
     checks = page.locator('#findings input[type=checkbox]')
     for i in range(checks.count()): checks.nth(i).check()
     return checks
+
+def defaults(page):
+    page.emulate_media(color_scheme='dark'); page.goto(url)  # light even when the device prefers dark
+    background = lambda: page.evaluate("getComputedStyle(document.querySelector('.panel')).backgroundColor")
+    expect(page.locator('#theme')).to_have_value('light'); assert background() == 'rgb(255, 255, 255)', background()
+    for theme, color in (('dark', 'rgb(17, 28, 41)'), ('light', 'rgb(255, 255, 255)'), ('system', 'rgb(17, 28, 41)')):
+        page.locator('#theme').select_option(theme); assert background() == color, (theme, background())
+    page.locator('#theme').select_option('dark'); page.goto('about:blank'); page.go_back()  # the page must match the menu, whichever the browser restores
+    expect(page.locator('html')).to_have_attribute('data-theme', page.locator('#theme').input_value())
+    # Text that barely compresses: 8,000 characters give a link over the old 4,000 limit, 16,000 one over 8,000.
+    pick = random.Random(1); words = ' '.join(''.join(pick.choices('abcdefghijklmnopqrstuvwxyz', k=5)) for _ in range(3000))
+    expect(page.locator('#limit')).to_have_value('8000')
+    for size, low, high in ((8000, 4001, 8000), (16000, 8001, 16000)):
+        prompt(page).fill(words[:size]); expect(page.locator('#copy')).to_be_enabled(timeout=SLOW)
+        total = int(page.locator('#total').inner_text().replace(',', '')); assert low <= total <= high, (size, total)
+        expect(page.locator('#status')).to_contain_text('over the advisory limit' if total > 8000 else f'{8000 - total:,} characters available')
+    page.locator('#limit').fill(''); expect(page.locator('#status')).to_contain_text(f'{total - 8000:,} over')  # an empty limit means the default
+    reopen(page); expect(prompt(page)).to_have_value(words[:16000], timeout=SLOW); expect(page.locator('#copyplain')).to_be_enabled(timeout=SLOW)
 
 def typed(page):
     page.goto(url); prompt(page).fill(SAFE); released(page); expect(page.locator('#copy')).to_be_enabled(timeout=SLOW)
@@ -154,7 +172,7 @@ def launch(p):
     engine = environ.get('BROWSER', 'chromium')
     return p.chromium.launch(executable_path=environ.get('CHROMIUM_PATH')) if engine == 'chromium' else getattr(p, engine).launch()
 
-CASES = [typed, typed_risky, one_box, copied_link, edit_opened, open_risky, encrypted, password_rules, everyday_prompts, exact_and_inert, legacy, too_long, recovery]
+CASES = [defaults, typed, typed_risky, one_box, copied_link, edit_opened, open_risky, encrypted, password_rules, everyday_prompts, exact_and_inert, legacy, too_long, recovery]
 if __name__ == '__main__':
     chosen = [c for c in CASES if not sys.argv[1:] or c.__name__ in sys.argv[1:]]; assert len(chosen) == (len(sys.argv) - 1 or len(CASES)), 'unknown case name'
     with sync_playwright() as p:
