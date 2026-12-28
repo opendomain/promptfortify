@@ -7,7 +7,7 @@ Every push to `main` publishes the repository root to https://promptfortify.com 
 1. Change the version in `package.json`, `compressor/package.json`, `compressor/package-lock.json` and the top of `CHANGELOG.md`.
 2. Run `python tools/build.py`, then the tests in [TESTING.md](TESTING.md).
 3. Commit, including the built files, and push to `main`.
-4. When GitHub's tests pass, tag the commit: `git tag v0.4.0 && git push origin v0.4.0`.
+4. When GitHub's tests pass, tag the commit: `git tag vX.Y.Z && git push origin vX.Y.Z`.
 5. Check the live site:
 
 ```bash

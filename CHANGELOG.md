@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1 — 2026-12-28
+
+- Compressor: removed the "Share address" section. Links always use the address of the page itself, without any query string, or https://promptfortify.com/p/ from a local copy.
+
 ## 0.4.0 — 2026-12-28
 
 Compressor
