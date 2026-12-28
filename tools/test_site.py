@@ -40,7 +40,7 @@ def check_publishing():
     assert read('CNAME').strip() == 'promptfortify.com'
     assert not (ROOT / '.nojekyll').exists(), '.nojekyll would disable the _config.yml exclusions'
     config = read('_config.yml')
-    for source in ('compressor', 'plugin', 'tests', 'tools', '"*.md"'): assert f'\n  - {source}\n' in config, source
+    for source in ('compressor', 'plugin', 'plugin-claude', 'tests', 'tools', '"*.md"'): assert f'\n  - {source}\n' in config, source
     public = {'index.html', '404.html', 'robots.txt', 'sitemap.xml', 'CNAME', '_config.yml', 'p', 'assets', 'downloads', 'licenses', 'privacy'}
     top = {f.split('/')[0] for f in subprocess.run(['git', 'ls-files'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()}
     for entry in top - public:
@@ -77,8 +77,24 @@ def check_plugin():
     assert set(fields) <= {'name', 'description', 'license', 'compatibility', 'metadata', 'allowed-tools'}
     for f in subprocess.run(['git', 'ls-files', '-s', 'plugin'], cwd=ROOT, capture_output=True, text=True, check=True).stdout.splitlines(): assert not f.startswith('120000'), 'symbolic link in the plugin'
 
+def check_plugin_claude():
+    """Anthropic's rules for publishers that are not Verified, as other publishers report them. Only the portal checks them all."""
+    folder = ROOT / 'plugin-claude'; files = {f.relative_to(folder).as_posix(): f for f in folder.rglob('*') if f.is_file()}
+    skill = 'skills/promptfortify/'
+    assert set(files) == {'.claude-plugin/plugin.json', '.claude-plugin/icon.png', 'LICENSE', 'README.md', skill + 'SKILL.md', *(skill + f'references/{n}.md' for n in ('review', 'verification', 'workflows'))}, sorted(files)
+    texts = {n: f.read_bytes().decode('utf-8') for n, f in files.items() if not n.endswith('.png')}
+    assert sum(f.stat().st_size for n, f in files.items() if n in texts) <= 500 * 1024
+    for name, text in texts.items():
+        assert not text.startswith('#!') and '\0' not in text, name
+        found = re.search(r'scripts/|scan_\w+|\bpython|\binstall|\bnpm\b|\bnpx\b|\bpip\b|\bcurl\b|\bbash\b|\$[A-Za-z{(]|\.claude/|\.agents/|!`|&#', text, re.I)
+        assert not found, f'{name}: {found.group()!r} may be refused'
+        for link in re.findall(r'\]\((?!https:)([^)]+)\)', text): assert (files[name].parent / link).is_file(), f'{name}: broken link {link}'
+    assert set(json.loads(texts['.claude-plugin/plugin.json'])) <= {'name', 'displayName', 'version', 'description', 'license', 'author'}
+    header = re.match(r'---\n(.*?)\n---\n', texts[skill + 'SKILL.md'], re.S).group(1)
+    assert [line.split(':')[0] for line in header.splitlines()] == ['name', 'license', 'description'] and len(texts['README.md'].split()) >= 40
+
 def check_versions():
-    versions = {json.loads(read(f))['version'] for f in ('package.json', 'compressor/package.json', 'compressor/package-lock.json', 'plugin/plugin.json', 'plugin/.claude-plugin/plugin.json')}
+    versions = {json.loads(read(f))['version'] for f in ('package.json', 'compressor/package.json', 'compressor/package-lock.json', 'plugin/plugin.json', 'plugin/.claude-plugin/plugin.json', 'plugin-claude/.claude-plugin/plugin.json')}
     versions.add(re.search(r'^## ([0-9.]+)', read('CHANGELOG.md'), re.M).group(1))
     assert len(versions) == 1, f'versions differ: {versions}'
 
@@ -96,5 +112,5 @@ def check_serving():
         server.shutdown()
 
 if __name__ == '__main__':
-    for check in (check_pages, check_publishing, check_compressor, check_skill, check_plugin, check_versions, check_serving):
+    for check in (check_pages, check_publishing, check_compressor, check_skill, check_plugin, check_plugin_claude, check_versions, check_serving):
         check(); print('PASS', check.__name__[6:], flush=True)

@@ -4,7 +4,7 @@ Every push to `main` publishes the repository root to https://promptfortify.com 
 
 ## Release
 
-1. Change the version in `package.json`, `compressor/package.json`, `compressor/package-lock.json`, `plugin/plugin.json`, `plugin/.claude-plugin/plugin.json` and the top of `CHANGELOG.md`. `tools/test_site.py` fails if they differ.
+1. Change the version in `package.json`, `compressor/package.json`, `compressor/package-lock.json`, `plugin/plugin.json`, `plugin/.claude-plugin/plugin.json` and the top of `CHANGELOG.md`, then run `python tools/build.py`. `tools/test_site.py` fails if they differ.
 2. Run `python tools/build.py`, then the tests in [TESTING.md](TESTING.md).
 3. Commit, including the built files, and push to `main`.
 4. When GitHub's tests pass, tag the commit: `git tag vX.Y.Z && git push origin vX.Y.Z`.
@@ -22,8 +22,10 @@ Push the release first: both directories check the public repository or the publ
 **Anthropic** ([guide](https://claude.com/docs/plugins/submit)). You need a paid Claude plan, with a GitHub account connected that can push to this repository.
 
 1. Open [claude.ai/directory/manage](https://claude.ai/directory/manage), then **Submit new → Plugin bundle**.
-2. Repository `opendomain/promptfortify`, plugin path `plugin`. Leave the branch empty to follow `main`.
+2. Repository `opendomain/promptfortify`, plugin path `plugin-claude`. Leave the branch empty to follow `main`. The path cannot be changed after you submit.
 3. Select **Validate**, fix anything marked **Blocking**, answer the questions and submit.
+
+Use `plugin-claude`, not `plugin`: Anthropic accepts scripts only from [Verified organizations](https://claude.com/docs/directory/publish#prepare-for-review), and the full plugin has two. You can ask for Verified status under **Help and appeals → Request verified**. It needs a paid plan and a proven domain, and a person at Anthropic decides.
 
 **OpenAI** ([guide](https://learn.chatgpt.com/plugins/deploy/submission)). You need an OpenAI Platform organization with a verified individual or business identity. The listing shows the verified name.
 

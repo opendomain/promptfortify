@@ -44,10 +44,11 @@ These samples were used to tune the rules, so passing them says little about new
 
 ```bash
 claude plugin validate plugin
+claude plugin validate --profile directory --strict plugin-claude
 skills-ref validate plugin/skills/promptfortify
 ```
 
-Both directories also run their own scans after you submit. Those cannot be run from here.
+Both directories also run their own checks, which cannot be run from here. In particular, `claude plugin validate` does not check what Anthropic refuses from organizations that are not Verified. `tools/test_site.py` checks `plugin-claude/` against the rules that other publishers have reported.
 
 ## Not tested
 

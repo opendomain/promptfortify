@@ -66,10 +66,11 @@ python -m http.server 8000                                     # preview at http
 | Path | Contents |
 |---|---|
 | `index.html`, `404.html`, `privacy/`, `assets/` | Website pages |
-| `plugin/` | The plugin for the Anthropic and OpenAI directories: a manifest for each, a README and an icon |
+| `plugin/` | The full plugin: a manifest each for Claude and OpenAI, a README and an icon |
 | `plugin/skills/promptfortify/` | The skill. Its `scan_prompt.py` holds the detection rules that the browser also uses |
 | `compressor/` | Compressor source, frozen third-party code and license texts |
-| `p/index.html`, `licenses/index.html`, `downloads/`, `compressor/src/rules.mjs`, `plugin/LICENSE` | Built by `tools/build.py`. Commit them, but never edit them by hand |
+| `plugin-claude/` | The text-only plugin for Anthropic's directory, without the Python scanners |
+| `p/index.html`, `licenses/index.html`, `downloads/`, `compressor/src/rules.mjs`, `plugin/LICENSE`, `plugin-claude/` | Built by `tools/build.py`. Commit them, but never edit them by hand |
 
 More detail: [testing](TESTING.md), [deployment](DEPLOYMENT.md), [compressor](compressor/README.md), [link format](compressor/docs/LINK-FORMAT.md), [security notes](compressor/docs/SECURITY.md), [changes](CHANGELOG.md), [reporting a security problem](SECURITY.md).
 

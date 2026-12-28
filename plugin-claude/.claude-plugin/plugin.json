@@ -1,0 +1,10 @@
+{
+  "name": "promptfortify",
+  "displayName": "PromptFortify",
+  "version": "0.5.1",
+  "description": "Review AI prompts, scripts and skills for risky instructions before you run them.",
+  "license": "MIT",
+  "author": {
+    "name": "opendomain"
+  }
+}

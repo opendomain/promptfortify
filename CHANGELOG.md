@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1 — 2026-12-28
+
+- Added `plugin-claude/`, a text-only plugin for Anthropic's directory, which accepts scripts only from Verified organizations. It is the same skill without the Python scanners. `tools/build.py` generates it from `plugin/`.
+- The website, the skill download and the OpenAI package are unchanged and keep the scanners.
+
 ## 0.5.0 — 2026-12-28
 
 - Packaged the skill as a plugin, ready to submit to the Anthropic and OpenAI plugin directories. It now lives in `plugin/skills/promptfortify`, with a manifest for each. `tools/build.py` also writes `dist/promptfortify-plugin.zip`, the file to upload to OpenAI.
