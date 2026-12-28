@@ -20,7 +20,11 @@ Status: implementation candidate. Browser acceptance remains incomplete.
 
 Fragment lengths alone; add 28 characters for `https://promptfortify.com/p/` and one `#` (29 total). Exact compressed length may vary when platform-native Deflate implementations choose different valid encodings; decoding must remain interoperable. On this small sample, token wins 2/5, Brotli 3/5. Deflate retained as broadly implementable, not demonstrated compression winner. Native Zstandard (level 19, Node zlib) and LZMA-Alone (preset 9, Python) size-only comparisons were also performed using theoretical modern-envelope overhead; see `extra-benchmark-results.json` and `tests/extra-benchmark.py`. They are not browser implementations, so neither is shipped or assigned a public format. No extra licensed browser artifacts were supplied and network installation was not used. Full evaluation and dictionary training are release follow-ups.
 
-## Browser test blocked
+## Browser tests, 2026-12-27
+
+`tests/smoke.py` passes in desktop Chrome on Windows: 10 independent cases covering the single prompt box, editing opened prompts, approval withdrawal on edit, acknowledgment gating, encrypted links and retained protection, exact round trips, inert markup, legacy links, over-long prompts, damaged links, link switching and reload. No page errors and no network requests. Other browsers, assistive technology and live provider handoffs remain untested. This supersedes the section below for the cases listed.
+
+## Browser test blocked (earlier environment)
 
 Playwright's `/usr/bin/chromium` launcher points to a missing executable (`/usr/lib/chromium/chromium`). No local runnable Chromium, Firefox or Safari browser was found. `tests/smoke.py` is provided for execution on an installed browser; results for DOMPurify, scanner iframe operation, CSP and network isolation, acknowledgment gating, preview and race behavior, clipboard, advisory thresholds, visual/accessibility, mobile and cross-browser links are NOT verified. Do not call this production-ready. Scanner browser support and hard preemption remain release concerns. No live provider handoffs performed.
 

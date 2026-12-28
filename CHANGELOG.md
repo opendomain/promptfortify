@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Compressor: typed, imported and opened prompts now share one editable box. Opened prompts can be edited directly, so the separate "Opened prompt" panel and "Use in editor" are gone.
+- Compressor: the safety check runs on every prompt and every edit; copy, save, share and AI-service buttons unlock only for the exact text that passed. AI-service buttons are now also available for typed prompts.
+- Compressor: unlocking a password-protected link keeps protection on, so an edited copy is not shared unprotected by accident.
 - Moved the website from `docs/` to the repository root, where GitHub Pages publishes from, so promptfortify.com serves the homepage instead of the README.
 - Added `_config.yml` to keep source, tests and repository docs off the website.
 - Homepage choices now read "Use the prompt compressor" and "Install the AI skill", with a direct link to the install guide.
